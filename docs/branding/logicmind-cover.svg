@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="LogicMind app icon">
+<defs><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe58a"/><stop offset="1" stop-color="#d78b18"/></linearGradient><linearGradient id="purple" x2="1" y2="1"><stop stop-color="#d46cff"/><stop offset="1" stop-color="#6410d7"/></linearGradient></defs>
+<rect width="512" height="512" rx="84" fill="#10051f"/>
+<circle cx="256" cy="245" r="190" fill="none" stroke="url(#gold)" stroke-width="9" stroke-dasharray="570 70" transform="rotate(-28 256 245)"/>
+<path d="M256 35l13 32 32 13-32 13-13 32-13-32-32-13 32-13z" fill="url(#gold)"/>
+<path d="M92 251c-12-94 61-177 164-177 98 0 174 77 164 177" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+<path d="M128 383c-12-19-4-45 19-67l70-88-8-88 47 35 34-40 55 53c31 27 32 68 10 99-20 28-43 45-58 83l94 32-7 38H125z" fill="#f6e9d7"/>
+<path d="M277 105c22-40 78-42 100-8 45-2 69 39 52 75 32 36 5 91-42 91-12 43-64 57-100 28l17-42c28 20 58 1 47-24 37-7 42-41 14-56 15-29-17-52-40-32-19-17-34-15-48 4z" fill="url(#purple)"/>
+<path d="M308 144c28-20 48 2 32 25 32 14 27 42-3 49 30 23 4 51-23 36 13-25-12-35-22-51 24-14 14-35 16-59z" fill="#2d0b63"/>
+<path d="M175 228c22-23 47-30 73-24-20 25-44 37-73 35z" fill="url(#gold)"/>
+<path d="M134 282l29-22-8 35z" fill="#10051f"/>
+<path d="M145 421h222l23 32H122z" fill="url(#gold)"/>
+<text x="256" y="488" text-anchor="middle" fill="#f3d99d" font-family="sans-serif" font-size="28" font-weight="700" letter-spacing="4">LOGICMIND</text>
+</svg>
