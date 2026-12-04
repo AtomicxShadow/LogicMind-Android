@@ -180,8 +180,6 @@ private val gameCatalog = listOf(
 )
 
 private val difficulties = listOf("Çok Kolay", "Kolay", "Normal", "Zor", "Çok Zor")
-private val themeNames = listOf("Sistem", "Koyu", "Açık", "Mor Gece", "Zümrüt", "Kehribar", "Özel Açık", "Özel Koyu")
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
