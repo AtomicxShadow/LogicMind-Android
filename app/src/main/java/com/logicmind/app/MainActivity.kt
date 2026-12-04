@@ -70,7 +70,27 @@ private val gameCatalog = listOf(
     PuzzleGame("bridges","Köprüler","Mantık","╫","Adaları sayılarına uygun köprülerle birbirine bağla."),
     PuzzleGame("futoshiki","Futoshiki","Sayı • Mantık","≶","Sayıları eşitsizlik işaretlerine uyarak yerleştir."),
     PuzzleGame("calcudoku","Calcudoku","Sayı • Mantık","＋","Kafeslerdeki işlem hedeflerini sağlayan sayıları bul."),
-    PuzzleGame("queens","Sekiz Vezir","Satranç","♛","Vezirleri birbirlerini tehdit etmeyecek şekilde yerleştir.")
+    PuzzleGame("queens","Sekiz Vezir","Satranç","♛","Vezirleri birbirlerini tehdit etmeyecek şekilde yerleştir."),
+    PuzzleGame("kakuro","Kakuro","Sayı • Mantık","∑","Çapraz ipuçlarının toplamını, tekrar etmeyen rakamlarla tamamla."),
+    PuzzleGame("killer-sudoku","Killer Sudoku","Sayı • Mantık","▦","Sudoku kurallarını kafes toplamlarıyla birleştir."),
+    PuzzleGame("sudoku-x","Sudoku X","Sayı • Mantık","✕","Klasik Sudoku'yu iki ana çapraz çizgi kuralıyla çöz."),
+    PuzzleGame("jigsaw-sudoku","Jigsaw Sudoku","Sayı • Mantık","▧","Düzensiz bölgelerde 1–9 rakamlarını tekrarsız yerleştir."),
+    PuzzleGame("hitori","Hitori","Sayı • Mantık","◩","Satır ve sütun tekrarlarını kurallara göre karartarak gider."),
+    PuzzleGame("akari","Akari","Işık • Mantık","☼","Ampulleri yerleştirerek beyaz kareleri aydınlat."),
+    PuzzleGame("kakurasu","Kakurasu","Sayı • Mantık","▤","Satır ve sütun toplamlarını kare seçimleriyle tuttur."),
+    PuzzleGame("shikaku","Shikaku","Geometri • Mantık","▣","Sayıların belirttiği alanlarda dikdörtgenler oluştur."),
+    PuzzleGame("nurikabe","Nurikabe","Ada • Mantık","▥","Numaralı adaları ayırırken tek parça bir duvar ağı kur."),
+    PuzzleGame("star-battle","Star Battle","Uzamsal • Mantık","★","Her satır, sütun ve bölgeye kurala uygun yıldızlar koy."),
+    PuzzleGame("hidato","Hidato","Sayı • Mantık","↗","Ardışık sayıları komşu karelerden geçen bir yol ile bağla."),
+    PuzzleGame("fillomino","Fillomino","Sayı • Mantık","▦","Her bölgenin alanını içindeki sayıyla eşleştir."),
+    PuzzleGame("thermometers","Termometreler","Sayı • Mantık","🌡","Termometreleri kesintisiz doldurarak satır ve sütun ipuçlarını çöz."),
+    PuzzleGame("skyscrapers","Gökdelenler","Sayı • Mantık","▥","Dış ipuçlarına göre binaların görünürlük sayılarını tamamla."),
+    PuzzleGame("tents","Çadırlar","Izgara • Mantık","△","Her ağaca uygun bir çadır yerleştir ve satır sütun sayılarını tuttur."),
+    PuzzleGame("battleships","Amiral Battı Mantık","Izgara • Mantık","▰","Gemi filosunu satır ve sütun toplamlarına göre yerleştir."),
+    PuzzleGame("word-ladder","Kelime Merdiveni","Kelime","Aa","Her adımda tek harf değiştirerek başlangıç kelimesinden hedefe ulaş."),
+    PuzzleGame("cryptogram","Kriptogram","Şifre • Kelime","⌘","Harflerin yerine geçen sembolleri çözerek mesajı ortaya çıkar."),
+    PuzzleGame("binary-calc","İkili İşlem","Matematik","01","İkili sayı sisteminde verilen işlemleri ve dönüşümleri çöz."),
+    PuzzleGame(" peg-solitaire-europe","Avrupa Peg Solitaire","Tek Kişilik","●","Farklı başlangıç düzenindeki taşları tek taşa indirmeyi dene.")
 )
 
 private val difficulties = listOf("Çok Kolay", "Kolay", "Normal", "Zor", "Çok Zor")
@@ -194,7 +214,7 @@ private fun GameLibrary(
         Spacer(Modifier.height(22.dp))
         Text("LOGICMIND", color = accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
         Text("Zihnini çalıştır.", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Text("30 zihin oyunu • Çevrimdışı", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+        Text("51 zihin oyunu • Çevrimdışı", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
         Spacer(Modifier.height(18.dp))
         OutlinedTextField(
             value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth(),
