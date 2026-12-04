@@ -116,7 +116,7 @@ internal fun PlayerSettingsScreen(
         Spacer(Modifier.height(22.dp))
         Text("UYGULAMA",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold,fontSize=11.sp,letterSpacing=1.5.sp)
         Spacer(Modifier.height(8.dp))
-        Text("LogicMind • 0.4.0",fontWeight=FontWeight.SemiBold)
+        Text("LogicMind • 0.5.0",fontWeight=FontWeight.SemiBold)
         Text("Tamamen çevrimdışı • Tercihler bu cihazda saklanır.",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.6f))
         Spacer(Modifier.height(20.dp))
     }
