@@ -280,7 +280,7 @@ private fun LogicMindApp() {
 }
 
 private val playableGameIds = setOf(
-    "2048", "tictactoe", "sudoku", "lights", "memory", "mines", "anagram",
+    "2048", "tictactoe", "sudoku", "lights", "memory", "mines", "anagram", "binary", "checkers", "reversi",
     "nim", "fifteen", "hanoi", "queens", "connect4", "mastermind", "peg",
     "peg-jump", "word", "pattern", "number-sequence", "mental-math", "make-10", "24-game"
 )
@@ -414,6 +414,9 @@ private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> U
                 "2048" -> Game2048(difficulty, accent)
                 "tictactoe" -> TicTacToe(accent)
                 "sudoku" -> MiniSudoku(difficulty, accent)
+                "binary" -> BinaryPuzzleGame(difficulty, accent)
+                "checkers" -> CheckersGame(accent)
+                "reversi" -> ReversiGame(accent)
                 "lights" -> LightsOutGame(difficulty, accent)
                 "memory" -> MemoryGame(difficulty, accent)
                 "mines" -> MinesweeperGame(difficulty, accent)
