@@ -129,7 +129,26 @@ private val gameCatalog = listOf(
     PuzzleGame("match-three-logic","Üçlü Eşleştirme","Desen • Mantık","◇","Sınırlı hamlede hedef desenleri ve eşleşmeleri tamamla."),
     PuzzleGame("tile-rotation","Borulu Yol","Uzamsal • Mantık","╬","Parçaları döndürerek başlangıç ve bitiş noktalarını bağla."),
     PuzzleGame("nonconsecutive","Ardışık Olmayan","Sayı • Mantık","≠","Komşu hücrelerde ardışık sayı bulunmaması kuralını uygula."),
-    PuzzleGame("skyscrapers-mini","Mini Gökdelenler","Sayı • Mantık","▥","Küçük ızgarada görünür bina ipuçlarını kullanarak sayıları yerleştir.")
+    PuzzleGame("skyscrapers-mini","Mini Gökdelenler","Sayı • Mantık","▥","Küçük ızgarada görünür bina ipuçlarını kullanarak sayıları yerleştir."),
+    PuzzleGame("rubiks-cube","Rubik Küpü","Uzamsal • Planlama","▦","Renkli yüzleri döndürerek küpün her yüzünü tek renge tamamla."),
+    PuzzleGame("rubiks-clock","Rubik Saati","Uzamsal • Planlama","◷","Dişli ve düğme ilişkilerini çözerek tüm saatleri hedef konuma getir."),
+    PuzzleGame("shogi","Şogi","Strateji • Tahta","将","Japon satrancında taş düşürme kuralıyla rakip şahı mat et."),
+    PuzzleGame("xiangqi","Xiangqi","Strateji • Tahta","象","Çin satrancında taşların özel hareketleriyle rakip generali sıkıştır."),
+    PuzzleGame("tafl","Hnefatafl","Strateji • Tahta","♜","Asimetrik Viking masa oyununda kralı güvenli bölgeye ulaştır."),
+    PuzzleGame("fox-geese","Tilki ve Kazlar","Strateji • Tahta","♟","Tilki ve kazların farklı hareketleriyle stratejik hedefe ulaş."),
+    PuzzleGame("fanorona","Fanorona","Strateji • Tahta","✣","Yaklaşma ve uzaklaşma hamleleriyle rakip taşları ele geçir."),
+    PuzzleGame("konane","Konane","Strateji • Tahta","●","Rakip taşların üzerinden atlayarak tahtada son hamleyi yap."),
+    PuzzleGame("alquerque","Alquerque","Strateji • Tahta","◈","Taşları çapraz ve düz hareket ettirerek rakip taşları al."),
+    PuzzleGame("loopover","Loopover","Döngü • Mantık","↻","Satır ve sütunları kaydırarak karışık renk düzenini çöz."),
+    PuzzleGame("make-10","10 Yap","Matematik","＋","Verilen sayıları işlemlerle birleştirerek 10 sonucunu elde et."),
+    PuzzleGame("24-game","24 Oyunu","Matematik","24","Dört sayıyı temel işlemlerle birleştirip 24'e ulaş."),
+    PuzzleGame("countdown-numbers","Sayı Hedefi","Matematik","∑","Sınırlı sayı ve işlemlerle hedef sayıya en yakın sonucu bul."),
+    PuzzleGame("mental-math","Zihinden İşlem","Matematik","＋","Süreli toplama, çıkarma, çarpma ve bölme sorularını çöz."),
+    PuzzleGame("prime-path","Asal Sayı Yolu","Sayı • Mantık","ℙ","Yol üzerindeki sayı koşullarını asal sayı kurallarıyla tamamla."),
+    PuzzleGame("match-ten","On Eşleştirme","Sayı • Mantık","⑩","Toplamı 10 eden sayı çiftlerini bulup tahtayı temizle."),
+    PuzzleGame("color-nonogram","Renkli Nonogram","Görsel • Mantık","▧","Renkli satır ve sütun ipuçlarıyla gizli piksel resmini oluştur."),
+    PuzzleGame("n-queens","N Vezir Problemi","Satranç • Matematik","♛","Farklı boyutlardaki tahtalarda birbirini tehdit etmeyen vezirleri yerleştir."),
+    PuzzleGame("chess960","Chess960","Satranç • Strateji","♜","Değişken başlangıç diziliminde rok kurallarını gözeterek satranç oyna.")
 )
 
 private val difficulties = listOf("Çok Kolay", "Kolay", "Normal", "Zor", "Çok Zor")
