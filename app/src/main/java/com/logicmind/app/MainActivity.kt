@@ -593,7 +593,7 @@ private fun SettingsScreen(themeName: String, onTheme: (String) -> Unit, modifie
         Spacer(Modifier.height(22.dp))
         Text("UYGULAMA", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.4.sp)
         Spacer(Modifier.height(10.dp))
-        Text("LogicMind • 0.2.0", fontWeight = FontWeight.SemiBold)
+        Text("LogicMind • 0.3.0", fontWeight = FontWeight.SemiBold)
         Text("Çevrimdışı zihin oyunları koleksiyonu", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), fontSize = 13.sp)
         Text("Tema tercihi bu cihazda saklanır.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), fontSize = 12.sp)
     }
