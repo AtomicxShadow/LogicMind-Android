@@ -183,7 +183,7 @@ internal fun ChessGame(difficulty: String, accent: Color) {
                         ) {
                             if (piece != Piece.NONE) {
                                 Text(piece.getFanSymbol(), fontSize = 30.sp,
-                                    color = if (piece.getPieceSide() == Side.WHITE) Color(0xFFFFFEF5) else Color(0xFF20242B),
+                                    color = if (piece.getPieceSide() == Side.WHITE) Color(0xFF5A4432) else Color(0xFF20242B),
                                     fontWeight = FontWeight.Bold)
                             } else if (isTarget) {
                                 Box(Modifier.size(10.dp).background(Color(0x990F2417), RoundedCornerShape(50)))
@@ -203,7 +203,7 @@ internal fun ChessGame(difficulty: String, accent: Color) {
                 board.undoMove()
                 if (board.getSideToMove() == Side.BLACK) board.undoMove()
                 selected = null; lastMove = null; thinking = false; revision++
-            }, modifier = Modifier.weight(1f), enabled = revision > 0 && !thinking && !gameOver) { Text("Geri al") }
+            }, modifier = Modifier.weight(1f), enabled = revision > 0 && !thinking) { Text("Geri al") }
             Button(onClick = {
                 board.loadFromFen(Board().getFen())
                 selected = null; lastMove = null; thinking = false; revision++
