@@ -263,7 +263,7 @@ internal fun NimGame(accent: Color) {
             .background(if (chosenPile == index) accent.copy(alpha = .15f) else MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
             .clickable { chosenPile = index; takeCount = 1 }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Yığın " + (index+1), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-            Text("● ".repeat(count).trim(), color = accent, maxLines = 1, fontSize = 13.sp)
+            Text("Taş: " + count, color = accent, maxLines = 1, fontSize = 13.sp)
             Text("  " + count, fontWeight = FontWeight.Bold)
         }
     }
