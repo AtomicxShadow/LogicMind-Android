@@ -12,8 +12,8 @@ android {
         applicationId = "com.logicmind.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
     }
 
     buildFeatures {
@@ -38,5 +38,6 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("com.github.bhlangonijr:chesslib:1.3.7")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
