@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.random.Random
@@ -241,7 +242,8 @@ private fun LogicMindApp() {
                         game = chosenGame!!,
                         difficulty = chosenDifficulty,
                         onBack = { playing = false },
-                        accent = accent
+                        accent = accent,
+                        modifier = Modifier.padding(padding)
                     )
                 }
                 chosenGame != null -> {
@@ -268,6 +270,7 @@ private fun LogicMindApp() {
                     query = query,
                     onQuery = { query = it },
                     onGame = { chosenGame = it; chosenDifficulty = "Normal" },
+                    onPlay = { chosenGame = it; chosenDifficulty = "Normal"; playing = true },
                     accent = accent,
                     modifier = Modifier.padding(padding)
                 )
@@ -276,62 +279,77 @@ private fun LogicMindApp() {
     }
 }
 
+private val playableGameIds = setOf(
+    "2048", "tictactoe", "sudoku", "lights", "memory", "mines", "anagram",
+    "nim", "fifteen", "hanoi", "queens", "connect4", "mastermind", "peg",
+    "peg-jump", "word", "pattern", "number-sequence", "mental-math", "make-10", "24-game"
+)
+
 @Composable
 private fun GameLibrary(
     query: String,
     onQuery: (String) -> Unit,
     onGame: (PuzzleGame) -> Unit,
+    onPlay: (PuzzleGame) -> Unit,
     accent: Color,
     modifier: Modifier = Modifier
 ) {
-    val filtered = gameCatalog.filter {
-        it.name.contains(query, true) || it.category.contains(query, true)
-    }
-    Column(modifier.fillMaxSize().padding(horizontal = 18.dp)) {
-        Spacer(Modifier.height(22.dp))
-        Text("LOGICMIND", color = accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
-        Text("Zihnini çalıştır.", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Text("128 zihin oyunu • Çevrimdışı", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
-        Spacer(Modifier.height(18.dp))
+    val filtered = gameCatalog.filter { it.name.contains(query, true) || it.category.contains(query, true) }
+    val playableCount = gameCatalog.count { it.id in playableGameIds }
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Spacer(Modifier.height(16.dp))
+        Text("LOGICMIND", color = accent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
+        Text("Zihnini çalıştır.", fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text("128 oyun • " + playableCount + " oynanabilir • çevrimdışı",
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), fontSize = 12.sp)
+        Spacer(Modifier.height(14.dp))
         OutlinedTextField(
             value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Oyun veya kategori ara...") },
+            placeholder = { Text("Oyun veya kategori ara...", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Default.Search, null) },
-            trailingIcon = {
-                if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }) {
-                    Icon(Icons.Default.Close, "Temizle")
-                }
-            },
-            singleLine = true, shape = RoundedCornerShape(18.dp)
+            trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }) { Icon(Icons.Default.Close, "Temizle") } },
+            singleLine = true, shape = RoundedCornerShape(16.dp)
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("OYUN KÜTÜPHANESİ", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Text("OYUN KÜTÜPHANESİ", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             Spacer(Modifier.weight(1f))
-            Text("${filtered.size} oyun", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 12.sp)
+            Text(filtered.size.toString() + " oyun", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 12.sp)
         }
         Spacer(Modifier.height(8.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = PaddingValues(bottom = 18.dp)) {
+        LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 18.dp)) {
             items(filtered, key = { it.id }) { game ->
+                val ready = game.id in playableGameIds
                 Row(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(17.dp))
-                        .clickable { onGame(game) }.padding(14.dp),
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp)).padding(horizontal = 10.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.size(48.dp).background(accent.copy(alpha = .15f), RoundedCornerShape(14.dp)), Alignment.Center) {
-                        Text(game.icon, color = accent, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Box(Modifier.size(42.dp).background(accent.copy(alpha = .14f), RoundedCornerShape(13.dp)).clickable { onGame(game) }, contentAlignment = Alignment.Center) {
+                        Text(game.icon, color = accent, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
-                    Spacer(Modifier.width(13.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(game.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                        Text(game.category, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 12.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f).clickable { onGame(game) }, verticalArrangement = Arrangement.Center) {
+                        Text(game.name, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(game.category, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .58f), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (ready) "Oynanabilir" else "Oyun motoru hazırlanıyor",
+                            color = if (ready) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = .45f), fontSize = 9.sp, maxLines = 1)
                     }
-                    Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .55f))
+                    Spacer(Modifier.width(6.dp))
+                    if (ready) {
+                        Button(onClick = { onPlay(game) }, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 6.dp),
+                            modifier = Modifier.height(36.dp), shape = RoundedCornerShape(11.dp)) {
+                            Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(2.dp)); Text("Oyna", fontSize = 11.sp, maxLines = 1)
+                        }
+                    } else {
+                        OutlinedButton(onClick = { onGame(game) }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                            modifier = Modifier.height(36.dp), shape = RoundedCornerShape(11.dp)) {
+                            Text("Detay", fontSize = 10.sp, maxLines = 1)
+                        }
+                    }
                 }
             }
-            if (filtered.isEmpty()) item {
-                Text("Bu aramayla eşleşen oyun bulunamadı.", modifier = Modifier.padding(20.dp))
-            }
+            if (filtered.isEmpty()) item { Text("Bu aramayla eşleşen oyun bulunamadı.", modifier = Modifier.padding(20.dp)) }
         }
     }
 }
@@ -346,71 +364,73 @@ private fun GameDetailScreen(
     accent: Color,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.fillMaxSize().padding(20.dp)) {
-        TextButton(onClick = onBack) {
-            Icon(Icons.Default.ArrowBack, null)
-            Spacer(Modifier.width(6.dp))
-            Text("Kütüphaneye dön")
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)) {
+        TextButton(onClick = onBack, contentPadding = PaddingValues(horizontal = 4.dp)) {
+            Icon(Icons.Default.ArrowBack, null); Spacer(Modifier.width(5.dp)); Text("Kütüphaneye dön")
         }
-        Spacer(Modifier.height(24.dp))
-        Text(game.icon, fontSize = 52.sp, color = accent)
-        Text(game.name, fontSize = 29.sp, fontWeight = FontWeight.Bold)
-        Text(game.category, color = accent, fontSize = 14.sp)
-        Spacer(Modifier.height(14.dp))
-        Text(game.description, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .75f))
-        Spacer(Modifier.height(28.dp))
-        Text("ZORLUK SEVİYESİ", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.3.sp)
+        Spacer(Modifier.height(12.dp))
+        Text(game.icon, fontSize = 44.sp, color = accent, maxLines = 1)
+        Text(game.name, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(game.category, color = accent, fontSize = 13.sp)
         Spacer(Modifier.height(10.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            difficulties.forEach { level ->
-                Row(
-                    Modifier.fillMaxWidth().background(
-                        if (difficulty == level) accent.copy(alpha = .17f) else MaterialTheme.colorScheme.surface,
-                        RoundedCornerShape(13.dp)
-                    ).clickable { onDifficulty(level) }.padding(horizontal = 15.dp, vertical = 13.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(selected = difficulty == level, onClick = { onDifficulty(level) })
-                    Text(level, Modifier.weight(1f), fontWeight = if (difficulty == level) FontWeight.Bold else FontWeight.Normal)
-                    if (difficulty == level) Icon(Icons.Default.Check, null, tint = accent)
-                }
+        Text(game.description, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .75f))
+        Spacer(Modifier.height(20.dp))
+        Text("ZORLUK SEVİYESİ", color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.2.sp)
+        Spacer(Modifier.height(8.dp))
+        difficulties.forEach { level ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                    .background(if (difficulty == level) accent.copy(alpha = .15f) else MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                    .clickable { onDifficulty(level) }.padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                RadioButton(selected = difficulty == level, onClick = { onDifficulty(level) })
+                Text(level, Modifier.weight(1f), fontWeight = if (difficulty == level) FontWeight.Bold else FontWeight.Normal, fontSize = 14.sp)
+                if (difficulty == level) Icon(Icons.Default.Check, null, tint = accent)
             }
         }
-        Spacer(Modifier.weight(1f))
-        Button(onClick = onPlay, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
-            Icon(Icons.Default.PlayArrow, null)
-            Spacer(Modifier.width(8.dp))
-            Text("Oyunu başlat")
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onPlay, enabled = game.id in playableGameIds,
+            modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(15.dp)) {
+            Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(7.dp))
+            Text(if (game.id in playableGameIds) "Oyunu başlat" else "Oyun motoru yakında")
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
     }
 }
 
 @Composable
-private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> Unit, accent: Color) {
-    Column(Modifier.fillMaxSize().padding(20.dp)) {
-        TextButton(onClick = onBack) {
-            Icon(Icons.Default.ArrowBack, null)
-            Spacer(Modifier.width(6.dp))
-            Text("Oyundan çık")
-        }
-        Text(game.name, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-        Text("Zorluk: $difficulty", color = accent)
-        Spacer(Modifier.height(20.dp))
-        when (game.mode) {
-            "2048" -> Game2048(difficulty, accent)
-            "TICTACTOE" -> TicTacToe(accent)
-            else -> {
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(game.icon, fontSize = 54.sp, color = accent)
-                        Spacer(Modifier.height(12.dp))
-                        Text("Bu oyunun oyun motoru sıradaki geliştirme aşamasında.", fontWeight = FontWeight.SemiBold)
-                        Text("Oyun kataloğu ve zorluk seçimi hazır; bu oyun henüz oynanabilir değil.",
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
-                    }
-                }
+private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> Unit, accent: Color, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, modifier = Modifier.size(42.dp)) { Icon(Icons.Default.ArrowBack, "Oyundan çık") }
+            Column(Modifier.weight(1f)) {
+                Text(game.name, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Zorluk: " + difficulty, color = accent, fontSize = 11.sp)
             }
+        }
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            when (game.id) {
+                "2048" -> Game2048(difficulty, accent)
+                "tictactoe" -> TicTacToe(accent)
+                "sudoku" -> MiniSudoku(difficulty, accent)
+                "lights" -> LightsOutGame(difficulty, accent)
+                "memory" -> MemoryGame(difficulty, accent)
+                "mines" -> MinesweeperGame(difficulty, accent)
+                "anagram" -> AnagramGame(difficulty, accent)
+                "nim" -> NimGame(accent)
+                "fifteen" -> FifteenPuzzle(accent)
+                "hanoi" -> HanoiGame(difficulty, accent)
+                "queens" -> QueensGame(accent)
+                "connect4" -> ConnectFourGame(accent)
+                "mastermind" -> MastermindGame(accent)
+                "peg", "peg-jump" -> PegSolitaireGame(accent)
+                "word" -> WordQuizGame(accent)
+                "pattern", "number-sequence" -> PatternQuizGame(accent)
+                "mental-math", "make-10", "24-game" -> MentalMathGame(game.id, accent)
+                else -> Text("Bu oyunun motoru henüz hazır değil.", modifier = Modifier.padding(24.dp))
+            }
+            Spacer(Modifier.height(20.dp))
         }
     }
 }
