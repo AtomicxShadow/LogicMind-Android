@@ -451,16 +451,18 @@ private fun difficultyDescription(gameId: String, level: String): String {
             else -> "16×16 • Gelişmiş semboller ve yoğun bulmaca"
         }
         "2048" -> when (level) {
-            "Çok Kolay" -> "Antrenman hedefi: 128"
-            "Kolay" -> "Antrenman hedefi: 512"
-            "Normal" -> "Klasik 2048 hedefi"
-            "Zor" -> "Uzun seri ve yüksek skor hedefi"
-            else -> "Uzman hedefi: 4096+"
+            "Çok Kolay" -> "Hedef taş: 128"
+            "Kolay" -> "Hedef taş: 512"
+            "Normal" -> "Hedef taş: 2048"
+            "Zor" -> "Hedef taş: 4096"
+            else -> "Hedef taş: 8192"
         }
         "memory" -> when (level) {
-            "Çok Kolay" -> "4 çift • Kısa kart dizisi"
-            "Kolay" -> "6 çift • Orta kart dizisi"
-            else -> "8 çift • Daha fazla konum hafızası"
+            "Çok Kolay" -> "4 çift • 8 kart"
+            "Kolay" -> "6 çift • 12 kart"
+            "Normal" -> "8 çift • 16 kart"
+            "Zor" -> "10 çift • 20 kart"
+            else -> "12 çift • 24 kart"
         }
         "lights" -> when (level) {
             "Çok Kolay" -> "Az başlangıç hamlesiyle oluşturulan tahta"
