@@ -591,7 +591,6 @@ private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> U
 
 @Composable
 private fun Game2048(difficulty: String, accent: Color) {
-    val size = 4
     val targetTile = when (difficulty) { "Çok Kolay" -> 128; "Kolay" -> 512; "Normal" -> 2048; "Zor" -> 4096; else -> 8192 }
     val board = remember(difficulty) { mutableStateListOf<Int>().apply { repeat(16) { add(0) } } }
     var score by remember(difficulty) { mutableIntStateOf(0) }
@@ -606,6 +605,7 @@ private fun Game2048(difficulty: String, accent: Color) {
     }
     fun move(direction: String) {
         if (board.any { it >= targetTile }) return
+        val before = board.toList()
         val matrix = (0 until 4).map { r -> (0 until 4).map { c -> board[r * 4 + c] }.toMutableList() }.map { it.toMutableList() }.toMutableList()
         for (r in 0..3) {
             val line = when (direction) {
@@ -634,7 +634,7 @@ private fun Game2048(difficulty: String, accent: Color) {
             }
         }
         for (i in 0 until 16) board[i] = matrix[i / 4][i % 4]
-        spawn()
+        if (board.toList() != before) spawn()
     }
     LaunchedEffect(Unit) { if (board.all { it == 0 }) reset() }
     Text("Puan: $score • Hedef: $targetTile", fontSize = 18.sp, fontWeight = FontWeight.Bold)
