@@ -1,46 +1,34 @@
 # LogicMind
 
-**Offline brain-training and logic puzzle collection for Android.**
+**An offline collection of logic, number, memory, word and board games for Android.**
 
-LogicMind brings 15 compact puzzle games into one clean, dark-themed app. The first milestone establishes the Android project, the game catalogue UI, and an automated debug APK build.
+LogicMind is built with Kotlin, Jetpack Compose and Material 3. It targets Android 10+ and keeps its catalogue and game content on-device.
 
-## Included in the first milestone
+## Current release: 0.3.0
 
-- Dark Material 3 interface with violet accents
-- Searchable catalogue of 15 planned games
-- Android 10+ baseline (minSdk 29)
-- Fully offline-first architecture; no account or network permission
-- GitHub Actions workflow for debug APK builds
+- 128 catalogue entries with search and category labels
+- 24 directly launchable catalogue entries backed by 20 playable game engines
+- Five difficulty choices on game detail pages
+- Six appearance options: System, Dark, Light, Purple Night, Emerald and Amber
+- Compact game rows with a direct **Play** action for implemented games
+- Scrollable game screens and responsive boards designed to avoid clipped labels and controls
+- Local-only play; no sign-in or online match service
 
-## Game catalogue
+## Playable games
 
-1. Sudoku
-2. Nonogram
-3. 2048
-4. Lights Out
-5. Slitherlink
-6. Mastermind
-7. Tangram
-8. Matchstick Puzzles
-9. Knight's Tour
-10. River Crossing
-11. Pattern Master
-12. Maze
-13. Memory Match
-14. Binary Puzzle
-15. Logic Grid
+2048, XOX, Mini Sudoku (4×4), Lights Out, Memory Match, Minesweeper, Anagram, Nim (against a simple computer opponent), 15 Puzzle, Tower of Hanoi, Eight Queens, Connect Four, Mastermind, Peg Solitaire, Word Quiz, Number Patterns, Mental Math, Binary Puzzle, Checkers and Reversi.
 
-> The current build is the app shell and catalogue. Individual playable game engines will be added in upcoming milestones.
+Some catalogue entries are still planned and open a detail page marked as in development rather than pretending to be playable. Several catalogue variants share the same game engine, which is why the number of launchable entries is higher than the number of distinct engines.
 
 ## Build
 
-The GitHub Actions workflow runs on pushes to `main` and can also be started manually from the Actions tab. Download the `LogicMind-debug-apk` artifact after a successful run.
-
-Local build requires JDK 17 and Android SDK 35:
+The GitHub Actions workflow builds a debug APK using JDK 17 and Gradle 8.11.1:
 
 ```bash
 gradle assembleDebug
 ```
+
+After a successful **Android CI** run, download the `LogicMind-debug-apk` artifact from the repository's Actions page.
 
 ## Tech
 
