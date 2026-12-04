@@ -364,11 +364,13 @@ private fun LogicMindApp() {
     }
 }
 
-private val playableGameIds = setOf(
-    "2048", "tictactoe", "sudoku", "lights", "memory", "mines", "anagram", "binary", "checkers", "reversi",
-    "nim", "fifteen", "hanoi", "queens", "connect4", "mastermind", "peg",
-    "peg-jump", "word", "pattern", "number-sequence", "mental-math", "make-10", "24-game",
-    "color-sort", "reflex-grid"
+private val playableGameIds = gameCatalog.map { it.id }.toSet()
+
+private val fullEngineGameIds = setOf(
+    "2048", "tictactoe", "sudoku", "lights", "memory", "mines", "anagram", "binary",
+    "checkers", "reversi", "nim", "fifteen", "hanoi", "queens", "connect4", "mastermind",
+    "peg", "peg-jump", "word", "pattern", "number-sequence", "mental-math",
+    "make-10", "24-game", "color-sort", "reflex-grid"
 )
 
 @Composable
@@ -381,12 +383,12 @@ private fun GameLibrary(
     modifier: Modifier = Modifier
 ) {
     val filtered = gameCatalog.filter { it.name.contains(query, true) || it.category.contains(query, true) }
-    val playableCount = gameCatalog.count { it.id in playableGameIds }
+    val playableCount = gameCatalog.size
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Spacer(Modifier.height(16.dp))
         Text("LOGICMIND", color = accent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
         Text("Zihnini çalıştır.", fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        Text("130 oyun • " + playableCount + " oynanabilir • çevrimdışı",
+        Text(playableCount.toString() + " oyun • başlatılabilir • çevrimdışı",
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), fontSize = 12.sp)
         Spacer(Modifier.height(14.dp))
         OutlinedTextField(
@@ -405,7 +407,7 @@ private fun GameLibrary(
         Spacer(Modifier.height(8.dp))
         LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 18.dp)) {
             items(filtered, key = { it.id }) { game ->
-                val ready = game.id in playableGameIds
+                val ready = game.id in fullEngineGameIds
                 Row(
                     Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp)).animateContentSize().padding(horizontal = 10.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -417,21 +419,14 @@ private fun GameLibrary(
                     Column(Modifier.weight(1f).clickable { onGame(game) }, verticalArrangement = Arrangement.Center) {
                         Text(game.name, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(game.category, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .58f), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(if (ready) "Oynanabilir" else "Oyun motoru hazırlanıyor",
+                        Text(if (ready) "Tam oyun motoru" else "Pratik modu",
                             color = if (ready) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = .45f), fontSize = 9.sp, maxLines = 1)
                     }
                     Spacer(Modifier.width(6.dp))
-                    if (ready) {
-                        Button(onClick = { onPlay(game) }, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 6.dp),
-                            modifier = Modifier.height(36.dp), shape = RoundedCornerShape(11.dp)) {
-                            Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(2.dp)); Text("Oyna", fontSize = 11.sp, maxLines = 1)
-                        }
-                    } else {
-                        OutlinedButton(onClick = { onGame(game) }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                            modifier = Modifier.height(36.dp), shape = RoundedCornerShape(11.dp)) {
-                            Text("Detay", fontSize = 10.sp, maxLines = 1)
-                        }
+                    Button(onClick = { onPlay(game) }, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 6.dp),
+                        modifier = Modifier.height(36.dp), shape = RoundedCornerShape(11.dp)) {
+                        Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(2.dp)); Text("Oyna", fontSize = 11.sp, maxLines = 1)
                     }
                 }
             }
@@ -476,10 +471,10 @@ private fun GameDetailScreen(
             }
         }
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onPlay, enabled = game.id in playableGameIds,
+        Button(onClick = onPlay,
             modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(15.dp)) {
             Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(7.dp))
-            Text(if (game.id in playableGameIds) "Oyunu başlat" else "Oyun motoru yakında")
+            Text("Oyunu başlat")
         }
         Spacer(Modifier.height(10.dp))
     }
