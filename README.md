@@ -40,7 +40,7 @@ GitHub Actions builds a debug APK using JDK 17 and Gradle 8.11.1:
 gradle assembleDebug
 ```
 
-Download the `LogicMind-debug-apk` artifact from the repository's Actions page after a successful run.
+Download the `LogicMind-debug-apk` artifact from the repository's Actions page after a successful run. The release workflow validates Kotlin compilation and packages the debug APK.
 
 ## Tech
 
