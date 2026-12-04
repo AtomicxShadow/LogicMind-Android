@@ -433,6 +433,46 @@ private fun GameLibrary(
     }
 }
 
+
+private fun difficultyDescription(gameId: String, level: String): String {
+    return when (gameId) {
+        "chess" -> when (level) {
+            "Çok Kolay" -> "Rastgele yasal hamleler • Yeni başlayanlar için"
+            "Kolay" -> "Öncelikle taş almayı dener • Kısa vadeli oyun"
+            "Normal" -> "Taş değerlerini hesaplar • Bir hamlelik değerlendirme"
+            "Zor" -> "Rakibin cevabını da hesaba katar • İki katmanlı arama"
+            else -> "Daha derin hamle araması • Daha güçlü rakip"
+        }
+        "sudoku" -> when (level) {
+            "Çok Kolay" -> "4×4 tahta • Az boş hücre"
+            "Kolay" -> "6×6 tahta • Orta sayıda boş hücre"
+            "Normal" -> "9×9 klasik Sudoku"
+            "Zor" -> "9×9 • Daha fazla boş hücre"
+            else -> "16×16 • Gelişmiş semboller ve yoğun bulmaca"
+        }
+        "2048" -> when (level) {
+            "Çok Kolay" -> "Antrenman hedefi: 128"
+            "Kolay" -> "Antrenman hedefi: 512"
+            "Normal" -> "Klasik 2048 hedefi"
+            "Zor" -> "Uzun seri ve yüksek skor hedefi"
+            else -> "Uzman hedefi: 4096+"
+        }
+        "memory" -> when (level) {
+            "Çok Kolay" -> "4 çift • Kısa kart dizisi"
+            "Kolay" -> "6 çift • Orta kart dizisi"
+            else -> "8 çift • Daha fazla konum hafızası"
+        }
+        "lights" -> when (level) {
+            "Çok Kolay" -> "Az başlangıç hamlesiyle oluşturulan tahta"
+            "Kolay" -> "Düşük karmaşıklıkta ışık düzeni"
+            "Normal" -> "Standart 5×5 tahta"
+            "Zor" -> "Daha çok başlangıç değişimi"
+            else -> "En yoğun başlangıç düzeni"
+        }
+        else -> "Bu oyunun zorluk ayarı kendi bulmaca/oturum parametreleriyle uygulanır."
+    }
+}
+
 @Composable
 private fun GameDetailScreen(
     game: PuzzleGame,
@@ -456,6 +496,8 @@ private fun GameDetailScreen(
         Spacer(Modifier.height(20.dp))
         Text("ZORLUK SEVİYESİ", color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.2.sp)
         Spacer(Modifier.height(8.dp))
+        Text(difficultyDescription(game.id, difficulty), fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .68f))
         difficulties.forEach { level ->
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 3.dp)
