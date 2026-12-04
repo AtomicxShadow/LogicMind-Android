@@ -591,3 +591,206 @@ internal fun MentalMathGame(gameId: String, accent: Color) {
     if(answered)Text(if(correct)"Doğru cevap!" else "Doğru cevap: "+q.third,color=accent,fontWeight=FontWeight.Bold)
     Button(onClick={index++;answered=false;correct=false;if(index%questions.size==0)score=0},enabled=answered,modifier=Modifier.fillMaxWidth()){Text("Sonraki soru")}
 }
+
+
+
+@Composable
+internal fun BinaryPuzzleGame(difficulty: String, accent: Color) {
+    val answer = listOf(0,0,1,1, 0,1,0,1, 1,0,1,0, 1,1,0,0)
+    val blankCount = when (difficulty) { "Çok Kolay" -> 5; "Kolay" -> 7; "Normal" -> 9; "Zor" -> 11; else -> 13 }
+    val blanks = remember(difficulty) { (0..15).shuffled().take(blankCount).toSet() }
+    val cells = remember(difficulty) {
+        mutableStateListOf<Int>().apply { answer.forEachIndexed { i, v -> add(if (i in blanks) -1 else v) } }
+    }
+    fun goodLine(values: List<Int>): Boolean {
+        if (values.count { it == 0 } != 2 || values.count { it == 1 } != 2) return false
+        return (0..1).none { values[it] == values[it+1] && values[it+1] == values[it+2] }
+    }
+    val rowsGood = (0..3).all { r -> goodLine((0..3).map { cells[r*4+it] }) }
+    val colsGood = (0..3).all { c -> goodLine((0..3).map { cells[it*4+c] }) }
+    val complete = cells.none { it < 0 } && rowsGood && colsGood &&
+        (0..3).map { r -> (0..3).joinToString("") { c -> cells[r*4+c].toString() } }.toSet().size == 4
+    Text("İkili Bulmaca • 4×4", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+    Text("Her satır ve sütunda iki 0, iki 1 olmalı. Üç aynı rakam yan yana gelemez.", fontSize = 12.sp,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+    Spacer(Modifier.height(10.dp))
+    Column(Modifier.fillMaxWidth().aspectRatio(1f).border(2.dp, accent, RoundedCornerShape(8.dp)).padding(3.dp)) {
+        for (r in 0..3) Row(Modifier.weight(1f)) {
+            for (c in 0..3) {
+                val i = r*4+c
+                Box(Modifier.weight(1f).fillMaxHeight().padding(1.dp)
+                    .background(if (i in blanks) accent.copy(alpha = .12f) else MaterialTheme.colorScheme.surface, RoundedCornerShape(6.dp))
+                    .border(.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = .5f), RoundedCornerShape(6.dp))
+                    .clickable { if (i in blanks) cells[i] = when (cells[i]) { -1 -> 0; 0 -> 1; else -> -1 } },
+                    contentAlignment = Alignment.Center) {
+                    Text(if (cells[i] < 0) "·" else cells[i].toString(), fontSize = 25.sp, fontWeight = FontWeight.Bold, color = accent)
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(if (complete) "Harika! Kuralları sağlayan tabloyu tamamladın."
+        else if (cells.none { it < 0 }) "Kontrol: Satır, sütun ve üçlü kurallarını incele."
+        else "Boş hücre: " + cells.count { it < 0 },
+        color = if (complete) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = .7f), fontWeight = FontWeight.SemiBold)
+    TextButton(onClick = { for (i in cells.indices) cells[i] = if (i in blanks) -1 else answer[i] }) { Text("Bulmacayı sıfırla") }
+}
+
+@Composable
+internal fun CheckersGame(accent: Color) {
+    val pieces = remember {
+        mutableStateListOf<Int>().apply {
+            repeat(64) { i ->
+                val r = i/8; val c = i%8
+                add(when {
+                    (r+c)%2==1 && r in 0..2 -> 2
+                    (r+c)%2==1 && r in 5..7 -> 1
+                    else -> 0
+                })
+            }
+        }
+    }
+    var turn by remember { mutableIntStateOf(1) }
+    var selected by remember { mutableIntStateOf(-1) }
+    var status by remember { mutableStateOf("Taşını seç, sonra çapraz boş kareye dokun.") }
+    var winner by remember { mutableIntStateOf(0) }
+    fun move(from: Int, to: Int): Boolean {
+        if (to !in 0..63 || pieces[to] != 0) return false
+        val piece = pieces[from]
+        val rowDelta = to/8 - from/8
+        val colDelta = to%8 - from%8
+        if (kotlin.math.abs(colDelta) != kotlin.math.abs(rowDelta)) return false
+        val king = piece >= 3
+        val directionOk = king || (piece == 1 && rowDelta == -kotlin.math.abs(rowDelta)) ||
+            (piece == 2 && rowDelta == kotlin.math.abs(rowDelta))
+        if (!directionOk) return false
+        if (kotlin.math.abs(rowDelta) == 1) {
+            pieces[to] = piece
+            pieces[from] = 0
+        } else if (kotlin.math.abs(rowDelta) == 2) {
+            val middle = ((from/8 + to/8)/2)*8 + ((from%8 + to%8)/2)
+            if (pieces[middle] == 0 || pieces[middle] == turn || pieces[middle] == turn+2) return false
+            pieces[to] = piece
+            pieces[from] = 0
+            pieces[middle] = 0
+        } else return false
+        if (piece == 1 && to/8 == 0) pieces[to] = 3
+        if (piece == 2 && to/8 == 7) pieces[to] = 4
+        return true
+    }
+    Text("Dama • İki oyuncu", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+    Text(if (winner == 0) "Sıra: Oyuncu " + turn else "Oyuncu " + winner + " kazandı!",
+        color = accent, fontWeight = FontWeight.SemiBold)
+    Text("Çapraz ilerle. Rakip taşın üzerinden atlayarak al.", fontSize = 11.sp,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+    Spacer(Modifier.height(8.dp))
+    Column(Modifier.fillMaxWidth().aspectRatio(1f).border(1.dp, accent, RoundedCornerShape(5.dp))) {
+        for (r in 0..7) Row(Modifier.weight(1f)) {
+            for (c in 0..7) {
+                val i = r*8+c
+                Box(Modifier.weight(1f).fillMaxHeight()
+                    .background(if ((r+c)%2==0) MaterialTheme.colorScheme.surface else accent.copy(alpha=.17f))
+                    .clickable(enabled=winner==0) {
+                        val value=pieces[i]
+                        if (selected==-1) {
+                            if (value==turn || value==turn+2) selected=i
+                        } else if (value==turn || value==turn+2) {
+                            selected=i
+                        } else {
+                            if (move(selected,i)) {
+                                selected=-1
+                                val opponent=if(turn==1)2 else 1
+                                if (pieces.none { it==opponent || it==opponent+2 }) {
+                                    winner=turn
+                                    status="Oyun bitti."
+                                } else {
+                                    turn=opponent
+                                    status="Taşını seç, sonra hamle yap."
+                                }
+                            } else {
+                                selected=-1
+                                status="Geçersiz hamle. Taşını yeniden seç."
+                            }
+                        }
+                    },
+                    contentAlignment=Alignment.Center) {
+                    if(pieces[i]!=0) Text(if(pieces[i]>=3) "♛" else "●",
+                        color=if(pieces[i]==1 || pieces[i]==3) accent else Color(0xFFE06B6B),
+                        fontSize=if(pieces[i]>=3) 21.sp else 19.sp)
+                    if(selected==i) Box(Modifier.fillMaxSize().border(2.dp,Color(0xFFE3B44D),RoundedCornerShape(2.dp)))
+                }
+            }
+        }
+    }
+    Text(status, fontSize=11.sp, color=MaterialTheme.colorScheme.onSurface.copy(alpha=.7f))
+    TextButton(onClick={
+        for(i in 0 until 64) { val r=i/8;val c=i%8;pieces[i]=when{(r+c)%2==1&&r in 0..2->2;(r+c)%2==1&&r in 5..7->1;else->0} }
+        turn=1;selected=-1;winner=0;status="Taşını seç, sonra çapraz boş kareye dokun."
+    }) { Text("Yeni oyun") }
+}
+
+@Composable
+internal fun ReversiGame(accent: Color) {
+    val board=remember {
+        mutableStateListOf<Int>().apply {
+            repeat(64){add(0)}
+            this[27]=2;this[28]=1;this[35]=1;this[36]=2
+        }
+    }
+    var turn by remember { mutableIntStateOf(1) }
+    var status by remember { mutableStateOf("Sıra: Açık taşlar") }
+    var finished by remember { mutableStateOf(false) }
+    val dirs=listOf(-1 to -1,-1 to 0,-1 to 1,0 to -1,0 to 1,1 to -1,1 to 0,1 to 1)
+    fun flipsAt(index:Int,player:Int):List<Int> {
+        if(board[index]!=0)return emptyList()
+        val r=index/8;val c=index%8;val opponent=if(player==1)2 else 1
+        val result=mutableListOf<Int>()
+        for((dr,dc) in dirs) {
+            var rr=r+dr;var cc=c+dc
+            val line=mutableListOf<Int>()
+            while(rr in 0..7 && cc in 0..7 && board[rr*8+cc]==opponent) {
+                line.add(rr*8+cc);rr+=dr;cc+=dc
+            }
+            if(line.isNotEmpty() && rr in 0..7 && cc in 0..7 && board[rr*8+cc]==player) result.addAll(line)
+        }
+        return result
+    }
+    fun legal(player:Int)= (0..63).filter { flipsAt(it,player).isNotEmpty() }
+    val possible=legal(turn)
+    Text("Reversi • İki oyuncu",fontWeight=FontWeight.Bold,fontSize=16.sp)
+    Text("Açık: "+board.count{it==1}+" • Koyu: "+board.count{it==2},color=accent)
+    Text(if(finished)"Oyun tamamlandı." else "Geçerli karelerden birine taş yerleştir.",fontSize=11.sp,
+        color=MaterialTheme.colorScheme.onSurface.copy(alpha=.65f))
+    Spacer(Modifier.height(8.dp))
+    Column(Modifier.fillMaxWidth().aspectRatio(1f).background(accent.copy(alpha=.18f),RoundedCornerShape(8.dp)).padding(4.dp)) {
+        for(r in 0..7) Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+            for(c in 0..7) {
+                val i=r*8+c
+                Box(Modifier.weight(1f).fillMaxHeight().background(MaterialTheme.colorScheme.surface.copy(alpha=.8f),RoundedCornerShape(3.dp))
+                    .clickable(enabled=!finished && i in possible) {
+                        val flips=flipsAt(i,turn)
+                        if(flips.isNotEmpty()) {
+                            board[i]=turn
+                            flips.forEach { board[it]=turn }
+                            val next=if(turn==1)2 else 1
+                            when {
+                                legal(next).isNotEmpty() -> { turn=next;status=if(next==1)"Sıra: Açık taşlar" else "Sıra: Koyu taşlar" }
+                                legal(turn).isNotEmpty() -> status="Rakibin geçerli hamlesi yok. Tekrar oyna."
+                                else -> { finished=true;status=if(board.count{it==1}>board.count{it==2})"Açık taşlar kazandı!" else if(board.count{it==2}>board.count{it==1})"Koyu taşlar kazandı!" else "Berabere!" }
+                            }
+                        }
+                    },contentAlignment=Alignment.Center) {
+                    if(board[i]!=0) Box(Modifier.fillMaxSize(.78f).background(if(board[i]==1)Color(0xFFF4F0E8) else Color(0xFF292934),CircleShape)
+                        .border(1.dp,accent.copy(alpha=.55f),CircleShape))
+                    else if(i in possible) Box(Modifier.size(5.dp).background(accent,CircleShape))
+                }
+            }
+        }
+    }
+    Text(status,color=accent,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
+    TextButton(onClick={
+        for(i in board.indices)board[i]=0
+        board[27]=2;board[28]=1;board[35]=1;board[36]=2
+        turn=1;finished=false;status="Sıra: Açık taşlar"
+    }){Text("Yeni oyun")}
+}
