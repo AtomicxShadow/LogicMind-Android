@@ -1,34 +1,46 @@
 # LogicMind
 
-**An offline collection of logic, number, memory, word and board games for Android.**
+**Offline-first logic, number, memory, word and board-game collection for Android.**
 
-LogicMind is built with Kotlin, Jetpack Compose and Material 3. It targets Android 10+ and keeps its catalogue and game content on-device.
+Built with Kotlin, Jetpack Compose and Material 3. Minimum supported Android version: Android 10.
 
-## Current release: 0.3.0
+## Version 0.4.0
 
-- 128 catalogue entries with search and category labels
-- 24 directly launchable catalogue entries backed by 20 playable game engines
-- Five difficulty choices on game detail pages
-- Six appearance options: System, Dark, Light, Purple Night, Emerald and Amber
-- Compact game rows with a direct **Play** action for implemented games
-- Scrollable game screens and responsive boards designed to avoid clipped labels and controls
-- Local-only play; no sign-in or online match service
+- 130 unique catalogue entries; every entry opens from a direct **Play** button
+- 26 catalogue entries use dedicated game engines; remaining entries launch a category-based interactive practice mode while their specialised rule sets are developed
+- Adaptive Sudoku board: 4×4 (Very Easy), 6×6 (Easy), 9×9 (Normal/Hard), 16×16 (Very Hard)
+- Local Elo-style overall rating plus category ratings, match history, win/loss/draw counts and streaks
+- An IQ-style performance index derived from the game's rating. It is not a clinical or standardized IQ test
+- Custom Light and Custom Dark themes with independent hue controls, alongside the six preset/system options
+- Saved theme and animation preferences
+- Animated screen transitions, animated theme accents and responsive, scrollable game layouts
+- Fully offline; no account or network service required
 
-## Playable games
+## Dedicated game engines
 
-2048, XOX, Mini Sudoku (4×4), Lights Out, Memory Match, Minesweeper, Anagram, Nim (against a simple computer opponent), 15 Puzzle, Tower of Hanoi, Eight Queens, Connect Four, Mastermind, Peg Solitaire, Word Quiz, Number Patterns, Mental Math, Binary Puzzle, Checkers and Reversi.
+2048, XOX, Sudoku, Lights Out, Memory Match, Minesweeper, Anagram, Nim, 15 Puzzle, Tower of Hanoi, Eight Queens, Connect Four, Mastermind, Peg Solitaire, Word Quiz, Number Patterns, Mental Math, Binary Puzzle, Checkers, Reversi, Color Sort and Reflex Grid. Some catalogue aliases share a common engine.
 
-Some catalogue entries are still planned and open a detail page marked as in development rather than pretending to be playable. Several catalogue variants share the same game engine, which is why the number of launchable entries is higher than the number of distinct engines.
+Other catalogue entries currently run an interactive practice mode selected by their category (word, number, memory, strategy or visual logic). These are launchable exercises, not yet complete implementations of every named puzzle's specialist rules.
+
+## Ratings
+
+The starting Elo rating is 1000. After a session, the player records a win, partial result or loss. Rating changes use a standard Elo-style expected-score calculation, with the selected difficulty acting as the opponent rating. The K-factor is higher for new profiles and settles as more results are recorded. Ratings are saved locally.
+
+The IQ-style index is a display scale derived from the game rating; it must not be interpreted as a measured IQ score.
+
+## Themes
+
+System, Dark, Light, Purple Night, Emerald, Amber, Custom Light and Custom Dark. Custom Light and Custom Dark maintain separate accent hues.
 
 ## Build
 
-The GitHub Actions workflow builds a debug APK using JDK 17 and Gradle 8.11.1:
+GitHub Actions builds a debug APK using JDK 17 and Gradle 8.11.1:
 
 ```bash
 gradle assembleDebug
 ```
 
-After a successful **Android CI** run, download the `LogicMind-debug-apk` artifact from the repository's Actions page.
+Download the `LogicMind-debug-apk` artifact from the repository's Actions page after a successful run.
 
 ## Tech
 
