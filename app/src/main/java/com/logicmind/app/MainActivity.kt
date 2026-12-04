@@ -90,7 +90,27 @@ private val gameCatalog = listOf(
     PuzzleGame("word-ladder","Kelime Merdiveni","Kelime","Aa","Her adımda tek harf değiştirerek başlangıç kelimesinden hedefe ulaş."),
     PuzzleGame("cryptogram","Kriptogram","Şifre • Kelime","⌘","Harflerin yerine geçen sembolleri çözerek mesajı ortaya çıkar."),
     PuzzleGame("binary-calc","İkili İşlem","Matematik","01","İkili sayı sisteminde verilen işlemleri ve dönüşümleri çöz."),
-    PuzzleGame(" peg-solitaire-europe","Avrupa Peg Solitaire","Tek Kişilik","●","Farklı başlangıç düzenindeki taşları tek taşa indirmeyi dene.")
+    PuzzleGame("peg-solitaire-europe","Avrupa Peg Solitaire","Tek Kişilik","●","Farklı başlangıç düzenindeki taşları tek taşa indirmeyi dene."),
+    PuzzleGame("slant","Slant","Çizgi • Mantık","╱","Her noktadaki sayı koşuluna uyan çapraz çizgiler yerleştir."),
+    PuzzleGame("masyu","Masyu","Çizgi • Mantık","◌","Beyaz ve siyah dairelerden geçen tek bir döngü çiz."),
+    PuzzleGame("yajilin","Yajilin","Izgara • Mantık","↘","Ok ipuçlarına göre siyah kareleri belirle ve tek döngüyü tamamla."),
+    PuzzleGame("lits","LITS","Izgara • Mantık","▰","Her bölgeye bir tetromino yerleştirip geçerli şekil düzeni kur."),
+    PuzzleGame("pipelink","Pipelink","Bağlantı • Mantık","╬","Boruları döndürerek kesintisiz bağlantı ağı oluştur."),
+    PuzzleGame("numberlink","Numberlink","Bağlantı • Mantık","⑂","Aynı sayı çiftlerini kesişmeyen yollarla birleştir."),
+    PuzzleGame("samurai-sudoku","Samuray Sudoku","Sayı • Mantık","▦","Birbirine geçen Sudoku tahtalarının tamamını çöz."),
+    PuzzleGame("color-lines","Renk Sıralama","Renk • Strateji","●","Aynı renkten taşları sıralayarak tahtayı düzenle."),
+    PuzzleGame("set","SET","Görsel • Mantık","◇","Kartlar arasında her özelliği aynı veya farklı olan üçlüleri bul."),
+    PuzzleGame("simon","Simon Hafıza","Hafıza","◉","Giderek uzayan ışık ve ses dizilerini doğru sırayla tekrar et."),
+    PuzzleGame("hanoi","Hanoi Kuleleri","Planlama","▤","Diskleri boyut sırasını bozmadan hedef çubuğa taşı."),
+    PuzzleGame("chess-mate-one","Tek Hamlede Mat","Satranç • Taktik","♚","Verilen satranç konumunda tek hamlede matı bul."),
+    PuzzleGame("chess-fork","Çatal Taktikleri","Satranç • Taktik","♞","Bir taşla aynı anda birden fazla hedefe saldıran hamleyi bul."),
+    PuzzleGame("chess-pin","Açmaz Taktikleri","Satranç • Taktik","♝","Rakip taşın hareketini kısıtlayan doğru hamleyi keşfet."),
+    PuzzleGame("chess-skewer","Şiş Taktikleri","Satranç • Taktik","♜","Değerli taşın arkasındaki hedefi kazanacağın hamleyi bul."),
+    PuzzleGame("chess-endgame","Şah Mat Son Oyunları","Satranç • Taktik","♔","Temel şah ve piyon son oyunlarında doğru planı seç."),
+    PuzzleGame("checkmate-patterns","Mat Desenleri","Satranç • Taktik","♛","Klasik mat desenlerini tanı ve doğru devam yolunu seç."),
+    PuzzleGame("math-crossword","Matematik Bulmacası","Matematik","＋","İşlem sonuçlarını kesişen boşluklara yerleştir."),
+    PuzzleGame("number-sequence","Sayı Dizileri","Matematik • Mantık","∴","Dizideki kuralı çıkar ve eksik sayıyı tamamla."),
+    PuzzleGame("spatial-rotation","Şekil Döndürme","Uzamsal • Mantık","⟳","Döndürülmüş şekillerin eşleşmelerini ve yönlerini belirle.")
 )
 
 private val difficulties = listOf("Çok Kolay", "Kolay", "Normal", "Zor", "Çok Zor")
@@ -214,7 +234,7 @@ private fun GameLibrary(
         Spacer(Modifier.height(22.dp))
         Text("LOGICMIND", color = accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
         Text("Zihnini çalıştır.", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Text("51 zihin oyunu • Çevrimdışı", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+        Text("71 zihin oyunu • Çevrimdışı", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
         Spacer(Modifier.height(18.dp))
         OutlinedTextField(
             value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth(),
