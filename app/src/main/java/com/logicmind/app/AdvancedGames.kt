@@ -198,6 +198,7 @@ internal fun ColorSortGame(difficulty: String, accent: Color) {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 rowTubes.forEach { index ->
                     val tube=tubes[index]
+                    val visibleTube=tube.reversed()
                     Column(
                         Modifier.weight(1f).height(145.dp)
                             .background(if(selected==index)accent.copy(alpha=.13f) else MaterialTheme.colorScheme.surface,RoundedCornerShape(12.dp))
@@ -221,7 +222,7 @@ internal fun ColorSortGame(difficulty: String, accent: Color) {
                         verticalArrangement=Arrangement.Bottom
                     ) {
                         repeat(4) { slot ->
-                            val colorValue=tube.getOrNull(slot)
+                            val colorValue=visibleTube.getOrNull(slot)
                             Box(Modifier.fillMaxWidth(.78f).weight(1f)
                                 .padding(vertical=1.dp)
                                 .background(colorValue?.let { colors[it] } ?: MaterialTheme.colorScheme.background.copy(alpha=.4f),RoundedCornerShape(5.dp)))
@@ -302,12 +303,11 @@ private fun VisualRuleGame(gameId: String, accent: Color) {
     val shapes = listOf("●", "◆", "▲", "■", "✦", "⬟")
     var round by remember(gameId) { mutableIntStateOf(0) }
     var target by remember(gameId) { mutableIntStateOf(Random.nextInt(16)) }
-    var targetShape by remember(gameId) { mutableIntStateOf(Random.nextInt(shapes.size)) }
     var baseShape by remember(gameId) { mutableIntStateOf(Random.nextInt(shapes.size)) }
+    var targetShape by remember(gameId) { mutableIntStateOf((baseShape + 1) % shapes.size) }
     var correct by remember(gameId) { mutableIntStateOf(0) }
     var wrong by remember(gameId) { mutableIntStateOf(0) }
     var feedback by remember(gameId) { mutableStateOf("Diğerlerinden farklı olan şekli bul.") }
-    if (baseShape == targetShape) targetShape = (targetShape + 1) % shapes.size
     Text("Görsel kural • Farklı olanı bul", fontSize = 16.sp, fontWeight = FontWeight.Bold)
     Text("Tur: ${round + 1} • Doğru: ${correct} • Hata: ${wrong}", color = accent, fontSize = 12.sp)
     Spacer(Modifier.height(10.dp))
