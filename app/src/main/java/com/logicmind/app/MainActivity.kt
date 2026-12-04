@@ -592,6 +592,7 @@ private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> U
 @Composable
 private fun Game2048(difficulty: String, accent: Color) {
     val size = 4
+    val targetTile = when (difficulty) { "Çok Kolay" -> 128; "Kolay" -> 512; "Normal" -> 2048; "Zor" -> 4096; else -> 8192 }
     val board = remember(difficulty) { mutableStateListOf<Int>().apply { repeat(16) { add(0) } } }
     var score by remember(difficulty) { mutableIntStateOf(0) }
     fun spawn() {
@@ -604,6 +605,7 @@ private fun Game2048(difficulty: String, accent: Color) {
         spawn(); spawn()
     }
     fun move(direction: String) {
+        if (board.any { it >= targetTile }) return
         val matrix = (0 until 4).map { r -> (0 until 4).map { c -> board[r * 4 + c] }.toMutableList() }.map { it.toMutableList() }.toMutableList()
         for (r in 0..3) {
             val line = when (direction) {
@@ -635,7 +637,8 @@ private fun Game2048(difficulty: String, accent: Color) {
         spawn()
     }
     LaunchedEffect(Unit) { if (board.all { it == 0 }) reset() }
-    Text("Puan: $score", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    Text("Puan: $score • Hedef: $targetTile", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    if (board.any { it >= targetTile }) Text("Tebrikler! $targetTile hedefine ulaştın.", color = accent, fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(12.dp))
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(7.dp)) {
         for (r in 0..3) {
@@ -662,7 +665,7 @@ private fun Game2048(difficulty: String, accent: Color) {
     listOf("Yukarı", "Sol", "Aşağı", "Sağ").chunked(2).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             row.forEach { direction ->
-                OutlinedButton(onClick = { move(direction) }, modifier = Modifier.weight(1f)) { Text(direction) }
+                OutlinedButton(onClick = { move(direction) }, enabled = board.none { it >= targetTile }, modifier = Modifier.weight(1f)) { Text(direction) }
             }
         }
         Spacer(Modifier.height(8.dp))
