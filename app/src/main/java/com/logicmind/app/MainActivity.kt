@@ -110,7 +110,26 @@ private val gameCatalog = listOf(
     PuzzleGame("checkmate-patterns","Mat Desenleri","Satranç • Taktik","♛","Klasik mat desenlerini tanı ve doğru devam yolunu seç."),
     PuzzleGame("math-crossword","Matematik Bulmacası","Matematik","＋","İşlem sonuçlarını kesişen boşluklara yerleştir."),
     PuzzleGame("number-sequence","Sayı Dizileri","Matematik • Mantık","∴","Dizideki kuralı çıkar ve eksik sayıyı tamamla."),
-    PuzzleGame("spatial-rotation","Şekil Döndürme","Uzamsal • Mantık","⟳","Döndürülmüş şekillerin eşleşmelerini ve yönlerini belirle.")
+    PuzzleGame("spatial-rotation","Şekil Döndürme","Uzamsal • Mantık","⟳","Döndürülmüş şekillerin eşleşmelerini ve yönlerini belirle."),
+    PuzzleGame("sokoban","Sokoban","Planlama • Izgara","▣","Kutuları hedef alanlara iterek çıkış düzenini tamamla."),
+    PuzzleGame("rush-hour","Rush Hour","Uzamsal • Mantık","▤","Araçları yalnızca kendi yönlerinde kaydırarak kırmızı araca yol aç."),
+    PuzzleGame("unblock","Unblock Puzzle","Uzamsal • Mantık","▥","Blokları kaydırarak hedef parçanın çıkış yolunu aç."),
+    PuzzleGame("parking-jam","Park Yeri Bulmacası","Uzamsal • Mantık","▦","Araçları çarpıştırmadan otoparktan çıkış yolu oluştur."),
+    PuzzleGame("ricochet","Ricochet Robots","Planlama • Izgara","↗","Robotun hedefe ulaşması için en kısa yansıtma rotasını planla."),
+    PuzzleGame("mancala","Mancala","Strateji","◉","Tohumları kuyular arasında dağıtarak en iyi hamleleri hesapla."),
+    PuzzleGame("go","Go","Strateji • Tahta","碁","Tahta üzerinde alan kontrolü ve taş gruplarıyla strateji kur."),
+    PuzzleGame("gomoku","Gomoku","Strateji • Tahta","五","Aynı renkten beş taşı kesintisiz sıraya getir."),
+    PuzzleGame("nine-mens-morris","Dokuz Taş","Strateji • Tahta","✣","Üçlü diziler kurarak rakibin taşlarını azalt."),
+    PuzzleGame("chinese-checkers","Çin Daması","Strateji • Tahta","✧","Taşlarını sıçratarak yıldız tahtanın karşı ucuna ulaştır."),
+    PuzzleGame("dots-and-boxes","Noktalar ve Kutular","Strateji • Çizgi","▦","Çizgileri tamamlayarak rakibinden daha çok kutu kazan."),
+    PuzzleGame("battleship-classic","Amiral Battı","Strateji","▰","Gizli gemi filosunun konumlarını mantıklı tahminlerle bul."),
+    PuzzleGame("reversi-solo","Reversi Antrenmanı","Strateji","◉","Tahta konumlarında en avantajlı taş çevirme hamlesini seç."),
+    PuzzleGame("nim-misere","Misere Nim","Matematik • Strateji","▥","Son taşı alanın kaybettiği Nim varyantında kazanma yolunu bul."),
+    PuzzleGame("peg-jump","Atlama Taşları","Tek Kişilik","●","Taşları belirli sıçrama kurallarıyla tahtadan kaldır."),
+    PuzzleGame("match-three-logic","Üçlü Eşleştirme","Desen • Mantık","◇","Sınırlı hamlede hedef desenleri ve eşleşmeleri tamamla."),
+    PuzzleGame("tile-rotation","Borulu Yol","Uzamsal • Mantık","╬","Parçaları döndürerek başlangıç ve bitiş noktalarını bağla."),
+    PuzzleGame("nonconsecutive","Ardışık Olmayan","Sayı • Mantık","≠","Komşu hücrelerde ardışık sayı bulunmaması kuralını uygula."),
+    PuzzleGame("skyscrapers-mini","Mini Gökdelenler","Sayı • Mantık","▥","Küçük ızgarada görünür bina ipuçlarını kullanarak sayıları yerleştir.")
 )
 
 private val difficulties = listOf("Çok Kolay", "Kolay", "Normal", "Zor", "Çok Zor")
@@ -234,7 +253,7 @@ private fun GameLibrary(
         Spacer(Modifier.height(22.dp))
         Text("LOGICMIND", color = accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
         Text("Zihnini çalıştır.", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Text("71 zihin oyunu • Çevrimdışı", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+        Text("91 zihin oyunu • Çevrimdışı", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
         Spacer(Modifier.height(18.dp))
         OutlinedTextField(
             value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth(),
