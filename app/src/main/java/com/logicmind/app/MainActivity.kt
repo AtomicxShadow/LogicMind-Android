@@ -498,7 +498,9 @@ private fun Game2048(difficulty: String, accent: Color) {
                         ),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (value != 0) Text(value.toString(), fontWeight = FontWeight.ExtraBold, fontSize = if (value >= 1024) 18.sp else 22.sp)
+                        if (value != 0) Text(value.toString(), fontWeight = FontWeight.ExtraBold,
+                            fontSize = when { value >= 16384 -> 11.sp; value >= 4096 -> 13.sp; value >= 1024 -> 16.sp; else -> 22.sp },
+                            maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
                     }
                 }
             }
