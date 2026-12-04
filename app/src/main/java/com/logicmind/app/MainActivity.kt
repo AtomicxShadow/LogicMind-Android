@@ -148,7 +148,26 @@ private val gameCatalog = listOf(
     PuzzleGame("match-ten","On Eşleştirme","Sayı • Mantık","⑩","Toplamı 10 eden sayı çiftlerini bulup tahtayı temizle."),
     PuzzleGame("color-nonogram","Renkli Nonogram","Görsel • Mantık","▧","Renkli satır ve sütun ipuçlarıyla gizli piksel resmini oluştur."),
     PuzzleGame("n-queens","N Vezir Problemi","Satranç • Matematik","♛","Farklı boyutlardaki tahtalarda birbirini tehdit etmeyen vezirleri yerleştir."),
-    PuzzleGame("chess960","Chess960","Satranç • Strateji","♜","Değişken başlangıç diziliminde rok kurallarını gözeterek satranç oyna.")
+    PuzzleGame("chess960","Chess960","Satranç • Strateji","♜","Değişken başlangıç diziliminde rok kurallarını gözeterek satranç oyna."),
+    PuzzleGame("windoku","Windoku","Sayı • Mantık","▦","Sudoku kurallarına ek dört özel bölgeyi de tekrarsız doldur."),
+    PuzzleGame("thermo-sudoku","Termo Sudoku","Sayı • Mantık","🌡","Termometre çizgilerinde rakamların artan sırada olmasını sağla."),
+    PuzzleGame("arrow-sudoku","Ok Sudoku","Sayı • Mantık","➜","Okların üzerindeki rakam toplamlarını merkez dairelerle eşleştir."),
+    PuzzleGame("sandwich-sudoku","Sandviç Sudoku","Sayı • Mantık","▤","Kenar ipuçlarına göre 1 ve 9 arasındaki sayıların toplamını bul."),
+    PuzzleGame("diagonal-sudoku","Çapraz Sudoku","Sayı • Mantık","╳","Ana köşegenlerde de rakamları tekrarsız yerleştir."),
+    PuzzleGame("anti-knight-sudoku","At Kuralı Sudoku","Sayı • Mantık","♞","Birbirine at hamlesi uzaklığındaki hücrelerde aynı rakamı kullanma."),
+    PuzzleGame("anti-king-sudoku","Şah Kuralı Sudoku","Sayı • Mantık","♚","Yan yana ve çapraz komşu hücrelerde rakamları tekrarlama."),
+    PuzzleGame("kropki-sudoku","Kropki Sudoku","Sayı • Mantık","⚫","Komşu hücreler arasındaki nokta işaretlerinden sayı ilişkilerini çıkar."),
+    PuzzleGame("consecutive-sudoku","Ardışık Sudoku","Sayı • Mantık","↔","İşaretli komşu hücrelerde ardışık rakamları kullan."),
+    PuzzleGame("odd-even-sudoku","Tek Çift Sudoku","Sayı • Mantık","½","İşaretli hücrelerin tek veya çift olma koşulunu uygula."),
+    PuzzleGame("xv-sudoku","XV Sudoku","Sayı • Mantık","Ⅹ","X ve V işaretlerinin belirttiği toplam koşullarını çöz."),
+    PuzzleGame("color-sudoku","Renkli Sudoku","Sayı • Mantık","▧","Renkli bölgelerin ek tekrar kurallarını takip et."),
+    PuzzleGame("killer-kakuro","Killer Kakuro","Sayı • Mantık","∑","Kakuro toplamlarını ek kafes ve tekrar kurallarıyla çöz."),
+    PuzzleGame("mathdoku","Mathdoku","Sayı • Mantık","＋","Küçük kare kafeslerindeki aritmetik hedefleri tamamla."),
+    PuzzleGame("kakuro-mini","Mini Kakuro","Sayı • Mantık","∑","Küçük tahtada çapraz toplamları farklı rakamlarla tamamla."),
+    PuzzleGame("shikaku-mini","Mini Shikaku","Geometri • Mantık","▣","Küçük ızgarayı sayılara uygun dikdörtgenlere ayır."),
+    PuzzleGame("word-wheel","Kelime Çarkı","Kelime","◉","Harf çarkından mümkün olduğunca çok geçerli kelime üret."),
+    PuzzleGame("word-search-reverse","Ters Kelime Avı","Kelime","Aa","Gizlenmiş kelimeleri yatay, dikey ve çapraz yönlerde bul."),
+    PuzzleGame("letter-boxed","Harf Kutusu","Kelime • Mantık","□","Kenarları farklı harfleri art arda kullanarak kelime zinciri kur.")
 )
 
 private val difficulties = listOf("Çok Kolay", "Kolay", "Normal", "Zor", "Çok Zor")
