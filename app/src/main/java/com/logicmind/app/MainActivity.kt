@@ -4,9 +4,14 @@ import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -169,11 +174,13 @@ private val gameCatalog = listOf(
     PuzzleGame("shikaku-mini","Mini Shikaku","Geometri • Mantık","▣","Küçük ızgarayı sayılara uygun dikdörtgenlere ayır."),
     PuzzleGame("word-wheel","Kelime Çarkı","Kelime","◉","Harf çarkından mümkün olduğunca çok geçerli kelime üret."),
     PuzzleGame("word-search-reverse","Ters Kelime Avı","Kelime","Aa","Gizlenmiş kelimeleri yatay, dikey ve çapraz yönlerde bul."),
-    PuzzleGame("letter-boxed","Harf Kutusu","Kelime • Mantık","□","Kenarları farklı harfleri art arda kullanarak kelime zinciri kur.")
+    PuzzleGame("letter-boxed","Harf Kutusu","Kelime • Mantık","□","Kenarları farklı harfleri art arda kullanarak kelime zinciri kur."),
+    PuzzleGame("color-sort","Renk Sıralama","Renk • Mantık","◉","Karışmış renk katmanlarını aynı renkten tüplerde topla."),
+    PuzzleGame("reflex-grid","Refleks Izgarası","Refleks • Dikkat","✦","Hedef karesine dokunarak isabet oranını ve tepki tutarlılığını geliştir.")
 )
 
 private val difficulties = listOf("Çok Kolay", "Kolay", "Normal", "Zor", "Çok Zor")
-private val themeNames = listOf("Sistem", "Koyu", "Açık", "Mor Gece", "Zümrüt", "Kehribar")
+private val themeNames = listOf("Sistem", "Koyu", "Açık", "Mor Gece", "Zümrüt", "Kehribar", "Özel Açık", "Özel Koyu")
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -187,37 +194,84 @@ private fun LogicMindApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("logicmind_settings", Context.MODE_PRIVATE) }
     var themeName by remember { mutableStateOf(prefs.getString("theme", "Mor Gece") ?: "Mor Gece") }
+    var customLightHue by remember { mutableFloatStateOf(prefs.getFloat("custom_light_hue", 265f)) }
+    var customDarkHue by remember { mutableFloatStateOf(prefs.getFloat("custom_dark_hue", 185f)) }
+    var animationsEnabled by remember { mutableStateOf(prefs.getBoolean("animations_enabled", true)) }
+    var stats by remember { mutableStateOf(PlayerStatsStore.load(context)) }
     var tab by remember { mutableStateOf("Oyunlar") }
     var query by remember { mutableStateOf("") }
     var chosenGame by remember { mutableStateOf<PuzzleGame?>(null) }
     var chosenDifficulty by remember { mutableStateOf("Normal") }
     var playing by remember { mutableStateOf(false) }
 
-    val dark = when (themeName) { "Sistem" -> isSystemInDarkTheme(); "Açık" -> false; else -> true }
-    val accent = when (themeName) {
+    val dark = when (themeName) {
+        "Sistem" -> isSystemInDarkTheme()
+        "Açık", "Özel Açık" -> false
+        else -> true
+    }
+    val targetAccent = when (themeName) {
         "Zümrüt" -> Color(0xFF54C7A3)
         "Kehribar" -> Color(0xFFE4AD55)
         "Koyu" -> Color(0xFF9AA4B2)
         "Açık" -> Color(0xFF6750A4)
+        "Özel Açık" -> Color.hsv(customLightHue, .72f, .78f)
+        "Özel Koyu" -> Color.hsv(customDarkHue, .68f, .95f)
         else -> Color(0xFFAD96FF)
     }
+    val accent by animateColorAsState(targetValue = targetAccent, animationSpec = tween(260), label = "theme-accent")
+    val backgroundColor = when (themeName) {
+        "Özel Açık" -> Color(0xFFF8F7FC)
+        "Özel Koyu" -> Color.hsv(customDarkHue, .22f, .075f)
+        else -> if (dark) Color(0xFF101017) else Color(0xFFF6F3FA)
+    }
+    val surfaceColor = when (themeName) {
+        "Özel Açık" -> Color(0xFFFFFFFF)
+        "Özel Koyu" -> Color.hsv(customDarkHue, .25f, .14f)
+        else -> if (dark) Color(0xFF1B1B25) else Color.White
+    }
     val scheme = if (dark) darkColorScheme(
-        primary = accent, secondary = accent, background = Color(0xFF101017),
-        surface = Color(0xFF1B1B25), onBackground = Color(0xFFF5F2FF),
-        onSurface = Color(0xFFF5F2FF), onPrimary = Color(0xFF171321)
+        primary = accent, secondary = accent, background = backgroundColor,
+        surface = surfaceColor, surfaceVariant = surfaceColor.copy(alpha = .82f),
+        onBackground = Color(0xFFF5F2FF), onSurface = Color(0xFFF5F2FF),
+        onPrimary = Color(0xFF171321), primaryContainer = accent.copy(alpha = .24f),
+        onPrimaryContainer = Color(0xFFF5F2FF)
     ) else lightColorScheme(
-        primary = accent, secondary = accent, background = Color(0xFFF6F3FA),
-        surface = Color.White, onBackground = Color(0xFF1D1B20),
-        onSurface = Color(0xFF1D1B20)
+        primary = accent, secondary = accent, background = backgroundColor,
+        surface = surfaceColor, surfaceVariant = Color(0xFFECE8F3),
+        onBackground = Color(0xFF1D1B20), onSurface = Color(0xFF1D1B20),
+        onPrimary = Color.White, primaryContainer = accent.copy(alpha = .17f),
+        onPrimaryContainer = Color(0xFF221B30)
     )
 
+    fun saveTheme(name: String) {
+        themeName = name
+        prefs.edit().putString("theme", name).apply()
+    }
+    fun saveLightHue(value: Float) {
+        customLightHue = value
+        prefs.edit().putFloat("custom_light_hue", value).apply()
+    }
+    fun saveDarkHue(value: Float) {
+        customDarkHue = value
+        prefs.edit().putFloat("custom_dark_hue", value).apply()
+    }
+    fun saveAnimations(enabled: Boolean) {
+        animationsEnabled = enabled
+        prefs.edit().putBoolean("animations_enabled", enabled).apply()
+    }
+
     MaterialTheme(colorScheme = scheme) {
-        val bg = MaterialTheme.colorScheme.background
-        val surface = MaterialTheme.colorScheme.surface
+        val screenKey = when {
+            chosenGame != null && playing -> "play-${chosenGame!!.id}"
+            chosenGame != null -> "detail-${chosenGame!!.id}"
+            tab == "Ayarlar" -> "settings"
+            tab == "İstatistik" -> "stats"
+            else -> "library"
+        }
         Scaffold(
-            containerColor = bg,
+            containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
-                NavigationBar(containerColor = surface) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     listOf("Oyunlar", "İstatistik", "Ayarlar").forEach { item ->
                         NavigationBarItem(
                             selected = tab == item && chosenGame == null,
@@ -237,44 +291,74 @@ private fun LogicMindApp() {
                 }
             }
         ) { padding ->
-            when {
-                chosenGame != null && playing -> {
-                    GamePlayScreen(
-                        game = chosenGame!!,
-                        difficulty = chosenDifficulty,
-                        onBack = { playing = false },
+            AnimatedContent(
+                targetState = screenKey,
+                transitionSpec = {
+                    val duration = if (animationsEnabled) 210 else 0
+                    fadeIn(tween(duration)) + scaleIn(initialScale = if (animationsEnabled) .985f else 1f, animationSpec = tween(duration)) togetherWith
+                        fadeOut(tween(if (animationsEnabled) 130 else 0))
+                },
+                label = "logicmind-page-transition"
+            ) {
+                when {
+                    chosenGame != null && playing -> {
+                        GamePlayScreen(
+                            game = chosenGame!!,
+                            difficulty = chosenDifficulty,
+                            onBack = { playing = false },
+                            onRecordResult = { outcome ->
+                                stats = PlayerStatsStore.record(
+                                    context,
+                                    chosenGame!!.name,
+                                    chosenGame!!.category,
+                                    chosenDifficulty,
+                                    outcome
+                                )
+                                playing = false
+                            },
+                            accent = accent,
+                            modifier = Modifier.padding(padding)
+                        )
+                    }
+                    chosenGame != null -> {
+                        GameDetailScreen(
+                            game = chosenGame!!,
+                            difficulty = chosenDifficulty,
+                            onDifficulty = { chosenDifficulty = it },
+                            onBack = { chosenGame = null },
+                            onPlay = { playing = true },
+                            accent = accent,
+                            modifier = Modifier.padding(padding)
+                        )
+                    }
+                    tab == "Ayarlar" -> PlayerSettingsScreen(
+                        themeName = themeName,
+                        onTheme = ::saveTheme,
+                        customLightHue = customLightHue,
+                        onCustomLightHue = ::saveLightHue,
+                        customDarkHue = customDarkHue,
+                        onCustomDarkHue = ::saveDarkHue,
+                        animationsEnabled = animationsEnabled,
+                        onAnimationsEnabled = ::saveAnimations,
+                        modifier = Modifier.padding(padding)
+                    )
+                    tab == "İstatistik" -> PlayerStatsScreen(
+                        stats = stats,
+                        onReset = {
+                            PlayerStatsStore.reset(context)
+                            stats = PlayerStatsStore.load(context)
+                        },
+                        modifier = Modifier.padding(padding)
+                    )
+                    else -> GameLibrary(
+                        query = query,
+                        onQuery = { query = it },
+                        onGame = { chosenGame = it; chosenDifficulty = "Normal" },
+                        onPlay = { chosenGame = it; chosenDifficulty = "Normal"; playing = true },
                         accent = accent,
                         modifier = Modifier.padding(padding)
                     )
                 }
-                chosenGame != null -> {
-                    GameDetailScreen(
-                        game = chosenGame!!,
-                        difficulty = chosenDifficulty,
-                        onDifficulty = { chosenDifficulty = it },
-                        onBack = { chosenGame = null },
-                        onPlay = { playing = true },
-                        accent = accent,
-                        modifier = Modifier.padding(padding)
-                    )
-                }
-                tab == "Ayarlar" -> SettingsScreen(
-                    themeName = themeName,
-                    onTheme = {
-                        themeName = it
-                        prefs.edit().putString("theme", it).apply()
-                    },
-                    modifier = Modifier.padding(padding)
-                )
-                tab == "İstatistik" -> StatsScreen(modifier = Modifier.padding(padding))
-                else -> GameLibrary(
-                    query = query,
-                    onQuery = { query = it },
-                    onGame = { chosenGame = it; chosenDifficulty = "Normal" },
-                    onPlay = { chosenGame = it; chosenDifficulty = "Normal"; playing = true },
-                    accent = accent,
-                    modifier = Modifier.padding(padding)
-                )
             }
         }
     }
@@ -283,7 +367,8 @@ private fun LogicMindApp() {
 private val playableGameIds = setOf(
     "2048", "tictactoe", "sudoku", "lights", "memory", "mines", "anagram", "binary", "checkers", "reversi",
     "nim", "fifteen", "hanoi", "queens", "connect4", "mastermind", "peg",
-    "peg-jump", "word", "pattern", "number-sequence", "mental-math", "make-10", "24-game"
+    "peg-jump", "word", "pattern", "number-sequence", "mental-math", "make-10", "24-game",
+    "color-sort", "reflex-grid"
 )
 
 @Composable
@@ -301,7 +386,7 @@ private fun GameLibrary(
         Spacer(Modifier.height(16.dp))
         Text("LOGICMIND", color = accent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
         Text("Zihnini çalıştır.", fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        Text("128 oyun • " + playableCount + " oynanabilir • çevrimdışı",
+        Text("130 oyun • " + playableCount + " oynanabilir • çevrimdışı",
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), fontSize = 12.sp)
         Spacer(Modifier.height(14.dp))
         OutlinedTextField(
@@ -322,7 +407,7 @@ private fun GameLibrary(
             items(filtered, key = { it.id }) { game ->
                 val ready = game.id in playableGameIds
                 Row(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp)).padding(horizontal = 10.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp)).animateContentSize().padding(horizontal = 10.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(Modifier.size(42.dp).background(accent.copy(alpha = .14f), RoundedCornerShape(13.dp)).clickable { onGame(game) }, contentAlignment = Alignment.Center) {
@@ -401,7 +486,7 @@ private fun GameDetailScreen(
 }
 
 @Composable
-private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> Unit, accent: Color, modifier: Modifier = Modifier) {
+private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> Unit, onRecordResult: (String) -> Unit, accent: Color, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.size(42.dp)) { Icon(Icons.Default.ArrowBack, "Oyundan çık") }
@@ -414,7 +499,11 @@ private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> U
             when (game.id) {
                 "2048" -> Game2048(difficulty, accent)
                 "tictactoe" -> TicTacToe(accent)
-                "sudoku" -> MiniSudoku(difficulty, accent)
+                "sudoku" -> DynamicSudokuGame(difficulty, accent)
+                "killer-sudoku", "sudoku-x", "jigsaw-sudoku", "samurai-sudoku", "windoku",
+                "thermo-sudoku", "arrow-sudoku", "sandwich-sudoku", "diagonal-sudoku",
+                "anti-knight-sudoku", "anti-king-sudoku", "kropki-sudoku", "consecutive-sudoku",
+                "odd-even-sudoku", "xv-sudoku" -> DynamicSudokuGame(difficulty, accent)
                 "binary" -> BinaryPuzzleGame(difficulty, accent)
                 "checkers" -> CheckersGame(accent)
                 "reversi" -> ReversiGame(accent)
@@ -432,7 +521,30 @@ private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> U
                 "word" -> WordQuizGame(accent)
                 "pattern", "number-sequence" -> PatternQuizGame(accent)
                 "mental-math", "make-10", "24-game" -> MentalMathGame(game.id, accent)
-                else -> Text("Bu oyunun motoru henüz hazır değil.", modifier = Modifier.padding(24.dp))
+                "color-sort" -> ColorSortGame(difficulty, accent)
+                "reflex-grid" -> ReflexGridGame(accent)
+                else -> CatalogPracticeGame(game.id, game.name, game.category, difficulty, accent)
+            }
+            Spacer(Modifier.height(12.dp))
+            var showResultDialog by remember(game.id) { mutableStateOf(false) }
+            OutlinedButton(onClick = { showResultDialog = true }, modifier = Modifier.fillMaxWidth()) {
+                Text("Oturumu bitir ve sonucunu kaydet")
+            }
+            if (showResultDialog) {
+                AlertDialog(
+                    onDismissRequest = { showResultDialog = false },
+                    title = { Text("Oyun sonucunu kaydet") },
+                    text = { Text("Bu sonuç Elo ve IQ endeksine yansıtılacak. Sonucu dürüstçe seçmen puanını daha anlamlı tutar.") },
+                    confirmButton = {
+                        TextButton(onClick = { showResultDialog = false; onRecordResult("win") }) { Text("Başardım") }
+                    },
+                    dismissButton = {
+                        Row {
+                            TextButton(onClick = { showResultDialog = false; onRecordResult("draw") }) { Text("Kısmi") }
+                            TextButton(onClick = { showResultDialog = false; onRecordResult("loss") }) { Text("Başaramadım") }
+                        }
+                    }
+                )
             }
             Spacer(Modifier.height(20.dp))
         }
@@ -562,52 +674,4 @@ private fun TicTacToe(accent: Color) {
 }
 
 @Composable
-private fun SettingsScreen(themeName: String, onTheme: (String) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().padding(20.dp)) {
-        Text("Ayarlar", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Text("LogicMind deneyimini kişiselleştir.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
-        Spacer(Modifier.height(26.dp))
-        Text("GÖRÜNÜM", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.4.sp)
-        Spacer(Modifier.height(10.dp))
-        themeNames.forEach { name ->
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
-                    .clickable { onTheme(name) }.padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.size(34.dp).background(
-                    when (name) {
-                        "Açık" -> Color(0xFFECE7F5)
-                        "Zümrüt" -> Color(0xFF54C7A3)
-                        "Kehribar" -> Color(0xFFE4AD55)
-                        "Koyu" -> Color(0xFF454B58)
-                        "Sistem" -> Color(0xFF8D83A8)
-                        else -> Color(0xFF342A55)
-                    }, CircleShape
-                ))
-                Spacer(Modifier.width(12.dp))
-                Text(name, Modifier.weight(1f), fontWeight = FontWeight.Medium)
-                RadioButton(selected = themeName == name, onClick = { onTheme(name) })
-            }
-        }
-        Spacer(Modifier.height(22.dp))
-        Text("UYGULAMA", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.4.sp)
-        Spacer(Modifier.height(10.dp))
-        Text("LogicMind • 0.3.0", fontWeight = FontWeight.SemiBold)
-        Text("Çevrimdışı zihin oyunları koleksiyonu", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), fontSize = 13.sp)
-        Text("Tema tercihi bu cihazda saklanır.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), fontSize = 12.sp)
-    }
-}
-
-@Composable
-private fun StatsScreen(modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().padding(20.dp)) {
-        Text("İstatistikler", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(12.dp))
-        Text("Oyun ilerlemesi", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
-        Text("Oynanan oyunlar ve başarılar burada listelenecek. İstatistik takibi sonraki aşamada eklenecek.",
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f))
-    }
-}
+private fun StatsScreenPlaceholder(modifier: Modifier = Modifier) { PlayerStatsScreen(LogicMindStats(), onReset = {}, modifier = modifier) }
