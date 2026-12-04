@@ -291,7 +291,7 @@ private fun GameLibrary(
         Spacer(Modifier.height(22.dp))
         Text("LOGICMIND", color = accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
         Text("Zihnini çalıştır.", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Text("109 zihin oyunu • Çevrimdışı", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+        Text("128 zihin oyunu • Çevrimdışı", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
         Spacer(Modifier.height(18.dp))
         OutlinedTextField(
             value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth(),
