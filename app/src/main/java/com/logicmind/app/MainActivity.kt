@@ -490,6 +490,7 @@ private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> U
         }
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             when (game.id) {
+                "chess" -> ChessGame(difficulty, accent)
                 "2048" -> Game2048(difficulty, accent)
                 "tictactoe" -> TicTacToe(accent)
                 "sudoku" -> DynamicSudokuGame(difficulty, accent)
