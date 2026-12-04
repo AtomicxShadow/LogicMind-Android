@@ -269,3 +269,81 @@ internal fun ReflexGridGame(accent: Color) {
     Text("İsabet oranı: ${if(rounds==0)0 else (hits*100/rounds)}%",color=accent,fontWeight=FontWeight.SemiBold)
     TextButton(onClick={target=Random.nextInt(9);hits=0;misses=0;rounds=0;last="Parlayan kareye dokun."}){Text("Sıfırla")}
 }
+
+
+
+@Composable
+internal fun CatalogPracticeGame(
+    gameId: String,
+    gameName: String,
+    category: String,
+    difficulty: String,
+    accent: Color
+) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(gameName, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text("Temel pratik modu • ${category}", color = accent, fontSize = 11.sp)
+        Spacer(Modifier.height(6.dp))
+        Text("Bu katalog kaydı için ortak antrenman motoru kullanılıyor. Oyunun özel kuralları ayrı bir güncellemede derinleştirilebilir.",
+            fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .58f))
+        Spacer(Modifier.height(12.dp))
+        when {
+            category.contains("Kelime", true) -> AnagramGame(difficulty, accent)
+            category.contains("Sayı", true) || category.contains("Matematik", true) -> PatternQuizGame(accent)
+            category.contains("Hafıza", true) -> MemoryGame(difficulty, accent)
+            category.contains("Strateji", true) || category.contains("Tahta", true) || category.contains("Satranç", true) -> ConnectFourGame(accent)
+            else -> VisualRuleGame(gameId, accent)
+        }
+    }
+}
+
+@Composable
+private fun VisualRuleGame(gameId: String, accent: Color) {
+    val shapes = listOf("●", "◆", "▲", "■", "✦", "⬟")
+    var round by remember(gameId) { mutableIntStateOf(0) }
+    var target by remember(gameId) { mutableIntStateOf(Random.nextInt(16)) }
+    var targetShape by remember(gameId) { mutableIntStateOf(Random.nextInt(shapes.size)) }
+    var baseShape by remember(gameId) { mutableIntStateOf(Random.nextInt(shapes.size)) }
+    var correct by remember(gameId) { mutableIntStateOf(0) }
+    var wrong by remember(gameId) { mutableIntStateOf(0) }
+    var feedback by remember(gameId) { mutableStateOf("Diğerlerinden farklı olan şekli bul.") }
+    if (baseShape == targetShape) targetShape = (targetShape + 1) % shapes.size
+    Text("Görsel kural • Farklı olanı bul", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    Text("Tur: ${round + 1} • Doğru: ${correct} • Hata: ${wrong}", color = accent, fontSize = 12.sp)
+    Spacer(Modifier.height(10.dp))
+    Column(Modifier.fillMaxWidth().aspectRatio(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (r in 0..3) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (c in 0..3) {
+                val i = r * 4 + c
+                val isTarget = i == target
+                Box(Modifier.weight(1f).fillMaxHeight()
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(10.dp))
+                    .clickable {
+                        if (isTarget) {
+                            correct++
+                            feedback = "Doğru! Yeni desen hazır."
+                        } else {
+                            wrong++
+                            feedback = "Bu şekil normal gruptaydı. Tekrar dene."
+                        }
+                        if (isTarget) {
+                            round++
+                            target = Random.nextInt(16)
+                            baseShape = Random.nextInt(shapes.size)
+                            targetShape = (baseShape + Random.nextInt(1, shapes.size)) % shapes.size
+                        }
+                    }, contentAlignment = Alignment.Center) {
+                    Text(shapes[if (isTarget) targetShape else baseShape], fontSize = 25.sp,
+                        color = if (isTarget) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = .8f))
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(feedback, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f))
+    TextButton(onClick = {
+        round = 0; correct = 0; wrong = 0; target = Random.nextInt(16)
+        baseShape = Random.nextInt(shapes.size); targetShape = (baseShape + 1) % shapes.size
+        feedback = "Yeni desen başladı."
+    }) { Text("Yeniden başlat") }
+}
