@@ -109,8 +109,8 @@ internal fun LightsOutGame(difficulty: String, accent: Color) {
 
 @Composable
 internal fun MemoryGame(difficulty: String, accent: Color) {
-    val pairCount = when (difficulty) { "Çok Kolay" -> 4; "Kolay" -> 6; else -> 8 }
-    val icons = listOf("★","◆","●","▲","♥","☀","♣","♫")
+    val pairCount = when (difficulty) { "Çok Kolay" -> 4; "Kolay" -> 6; "Normal" -> 8; "Zor" -> 10; else -> 12 }
+    val icons = listOf("★","◆","●","▲","♥","☀","♣","♫","✦","⬟","☂","✿")
     val cards = remember(difficulty) { (0 until pairCount).flatMap { listOf(it,it) }.shuffled() }
     val opened = remember(difficulty) { mutableStateListOf<Int>() }
     val matched = remember(difficulty) { mutableStateListOf<Int>() }
