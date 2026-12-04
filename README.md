@@ -1,5 +1,8 @@
 # LogicMind
 
+![LogicMind uygulama kapağı](docs/branding/logicmind-cover.svg)
+
+
 **Offline-first logic, number, memory, word and board-game collection for Android.**
 
 Built with Kotlin, Jetpack Compose and Material 3. Minimum supported Android version: Android 10.
