@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -93,7 +94,7 @@ private fun LogicMindApp() {
     var chosenDifficulty by remember { mutableStateOf("Normal") }
     var playing by remember { mutableStateOf(false) }
 
-    val dark = themeName != "Açık"
+    val dark = when (themeName) { "Sistem" -> isSystemInDarkTheme(); "Açık" -> false; else -> true }
     val accent = when (themeName) {
         "Zümrüt" -> Color(0xFF54C7A3)
         "Kehribar" -> Color(0xFFE4AD55)
