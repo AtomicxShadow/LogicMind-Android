@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.github.bhlangonijr.chesslib.Board
 import com.github.bhlangonijr.chesslib.Piece
 import com.github.bhlangonijr.chesslib.Side
@@ -117,13 +119,21 @@ internal fun ChessGame(difficulty: String, accent: Color) {
         lastMove = from to to
         selected = null
         revision++
-        if (!board.isMated() && !board.isStaleMate() && !board.isDraw() && board.getSideToMove() == Side.BLACK) {
+    }
+
+    LaunchedEffect(revision) {
+        if (board.getSideToMove() == Side.BLACK && !board.isMated() && !board.isStaleMate() && !board.isDraw()) {
             thinking = true
-            val reply = chessComputerMove(board, difficulty)
-            if (reply != null) {
+            val fenSnapshot = board.getFen()
+            val reply = withContext(Dispatchers.Default) {
+                val searchBoard = Board()
+                searchBoard.loadFromFen(fenSnapshot)
+                chessComputerMove(searchBoard, difficulty)
+            }
+            if (reply != null && board.getSideToMove() == Side.BLACK) {
                 val aiFrom = reply.getFrom()
                 val aiTo = reply.getTo()
-                board.doMove(reply)
+                board.doMove(Move(reply.toString(), Side.BLACK))
                 lastMove = aiFrom to aiTo
                 revision++
             }
