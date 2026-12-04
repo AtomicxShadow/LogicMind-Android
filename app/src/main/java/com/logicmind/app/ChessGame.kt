@@ -100,7 +100,7 @@ internal fun ChessGame(difficulty: String, accent: Color) {
     val legalMoves = remember(revision, selected) {
         board.legalMoves().filter { selected == null || it.getFrom() == selected }
     }
-    val targets = legalMoves.map { it.getTo() }.toSet()
+    val targets = if (selected == null) emptySet() else legalMoves.map { it.getTo() }.toSet()
     val gameOver = board.isMated() || board.isStaleMate() || board.isDraw()
     val status = when {
         board.isMated() -> if (board.getSideToMove() == Side.WHITE) "Siyah kazandı • Şah mat" else "Beyaz kazandı • Şah mat"
