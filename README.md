@@ -4,8 +4,10 @@
 
 Built with Kotlin, Jetpack Compose and Material 3. Minimum supported Android version: Android 10.
 
-## Version 0.4.0
+## Version 0.5.0
 
+- Full playable chess engine backed by Chesslib 1.3.7: legal moves, castling, en passant, promotion, check, checkmate, stalemate and draw detection
+- Five chess AI difficulty levels with distinct move-selection/search behaviour
 - 130 unique catalogue entries; every entry opens from a direct **Play** button
 - 26 catalogue entries use dedicated game engines; remaining entries launch a category-based interactive practice mode while their specialised rule sets are developed
 - Adaptive Sudoku board: 4×4 (Very Easy), 6×6 (Easy), 9×9 (Normal/Hard), 16×16 (Very Hard)
