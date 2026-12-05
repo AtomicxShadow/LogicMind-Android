@@ -7,9 +7,10 @@
 
 Built with Kotlin, Jetpack Compose and Material 3. Minimum supported Android version: Android 10.
 
-## Version 0.6.0
+## Version 0.7.0
 
-- Added dedicated Nonogram, Maze, Simon memory, Word Search and Sokoban game screens with difficulty-scaled boards or sequence speed
+- Added dedicated Nonogram, Maze, Simon memory, Word Search, Sokoban, Slitherlink and Rush Hour game screens with difficulty-scaled boards or sequence speed
+- Slitherlink checks numbered edge counts and validates a single closed loop; Rush Hour uses selectable cars, legal sliding and an exit condition
 - Memory Match now keeps mismatched cards visible briefly before turning them back over
 - Difficulty settings are applied before starting each game; dedicated engines use difficulty to adjust board size, puzzle density, number of pairs, sequence speed or AI strength where supported
 
