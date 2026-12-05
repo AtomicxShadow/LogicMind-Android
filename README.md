@@ -1,5 +1,7 @@
 # LogicMind
 
+## Version 0.6.0
+
 ![LogicMind uygulama kapağı](docs/branding/logicmind-cover.svg)
 
 
@@ -7,12 +9,16 @@
 
 Built with Kotlin, Jetpack Compose and Material 3. Minimum supported Android version: Android 10.
 
-## Version 0.5.0
+## Version 0.6.0
+
+- Added dedicated Nonogram, Maze, Simon memory, Word Search and Sokoban game screens with difficulty-scaled boards or sequence speed
+- Memory Match now keeps mismatched cards visible briefly before turning them back over
+- Difficulty settings are applied before starting each game; dedicated engines use difficulty to adjust board size, puzzle density, number of pairs, sequence speed or AI strength where supported
 
 - Full playable chess engine backed by Chesslib 1.3.7: legal moves, castling, en passant, promotion, check, checkmate, stalemate and draw detection
 - Five chess AI difficulty levels with distinct move-selection/search behaviour
 - 130 unique catalogue entries; every entry opens from a direct **Play** button
-- 27 catalogue entries use dedicated game engines; remaining entries launch a category-based interactive practice mode while their specialised rule sets are developed
+- 32 catalogue entries use dedicated game engines; remaining entries launch a category-based interactive practice mode while their specialised rule sets are developed
 - Adaptive Sudoku board: 4×4 (Very Easy), 6×6 (Easy), 9×9 (Normal/Hard), 16×16 (Very Hard)
 - Local Elo-style overall rating plus category ratings, match history, win/loss/draw counts and streaks
 - An IQ-style performance index derived from the game's rating. It is not a clinical or standardized IQ test
@@ -23,7 +29,7 @@ Built with Kotlin, Jetpack Compose and Material 3. Minimum supported Android ver
 
 ## Dedicated game engines
 
-Chess, 2048, XOX, Sudoku, Lights Out, Memory Match, Minesweeper, Anagram, Nim, 15 Puzzle, Tower of Hanoi, Eight Queens, Connect Four, Mastermind, Peg Solitaire, Word Quiz, Number Patterns, Mental Math, Binary Puzzle, Checkers, Reversi, Color Sort and Reflex Grid. Some catalogue aliases share a common engine.
+Chess, 2048, XOX, Sudoku, Nonogram, Maze, Simon Memory, Word Search, Sokoban, Lights Out, Memory Match, Minesweeper, Anagram, Nim, 15 Puzzle, Tower of Hanoi, Eight Queens, Connect Four, Mastermind, Peg Solitaire, Word Quiz, Number Patterns, Mental Math, Binary Puzzle, Checkers, Reversi, Color Sort and Reflex Grid. Some catalogue aliases share a common engine.
 
 Other catalogue entries currently run an interactive practice mode selected by their category (word, number, memory, strategy or visual logic). These are launchable exercises, not yet complete implementations of every named puzzle's specialist rules.
 
