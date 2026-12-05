@@ -529,8 +529,8 @@ internal fun RushHourGame(difficulty: String, accent: Color) {
         return vehicles.any { car ->
             if (car.id == except) false
             else (0 until car.length).any { offset ->
-                val rr = car.row + if (car.horizontal) 0 else offset
-                val cc = car.col + if (car.horizontal) offset else 0
+                val rr = car.row + (if (car.horizontal) 0 else offset)
+                val cc = car.col + (if (car.horizontal) offset else 0)
                 rr == row && cc == col
             }
         }
@@ -540,17 +540,13 @@ internal fun RushHourGame(difficulty: String, accent: Color) {
         val index = vehicles.indexOfFirst { it.id == carId }
         if (index < 0) return
         val car = vehicles[index]
-        val nextRow = car.row + if (car.horizontal) 0 else delta
-        val nextCol = car.col + if (car.horizontal) delta else 0
+        val nextRow = car.row + (if (car.horizontal) 0 else delta)
+        val nextCol = car.col + (if (car.horizontal) delta else 0)
         val limit = if (car.horizontal) nextCol + car.length else nextRow + car.length
         if (nextRow < 0 || nextCol < 0 || limit > 6) return
-        val targetRow = if (delta > 0) nextRow + if (car.horizontal) 0 else car.length - 1
-            else nextRow
-        val targetCol = if (delta > 0) nextCol + if (car.horizontal) car.length - 1 else 0
-            else nextCol
         val newCells = (0 until car.length).map { offset ->
-            (nextRow + if (car.horizontal) 0 else offset) to
-                (nextCol + if (car.horizontal) offset else 0)
+            (nextRow + (if (car.horizontal) 0 else offset)) to
+                (nextCol + (if (car.horizontal) offset else 0))
         }
         if (newCells.any { occupied(it.first, it.second, carId) }) return
         vehicles[index] = car.copy(row = nextRow, col = nextCol)
