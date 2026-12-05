@@ -457,6 +457,9 @@ internal fun SlitherlinkGame(difficulty: String, accent: Color) {
     Column(Modifier.fillMaxWidth().aspectRatio(1f)) {
         for (r in 0 until n) {
             Row(Modifier.weight(1f)) {
+                Box(Modifier.width(7.dp).fillMaxHeight()
+                    .background(if (vertical[r * (n + 1)]) accent else MaterialTheme.colorScheme.outline.copy(alpha = .18f))
+                    .clickable { vertical[r * (n + 1)] = !vertical[r * (n + 1)]; checked = false })
                 for (c in 0 until n) {
                     val top = r * n + c
                     val bottom = (r + 1) * n + c
@@ -565,8 +568,8 @@ internal fun RushHourGame(difficulty: String, accent: Color) {
             for (c in 0..5) {
                 val car = vehicles.firstOrNull { v ->
                     (0 until v.length).any { offset ->
-                        v.row + if (v.horizontal) 0 else offset == r &&
-                            v.col + if (v.horizontal) offset else 0 == c
+                        (v.row + (if (v.horizontal) 0 else offset) == r) &&
+                            (v.col + (if (v.horizontal) offset else 0) == c)
                     }
                 }
                 Box(Modifier.weight(1f).fillMaxHeight().padding(1.dp)
