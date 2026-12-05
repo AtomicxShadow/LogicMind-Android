@@ -8,6 +8,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -27,7 +29,7 @@ private fun nonogramClues(line: List<Boolean>): List<Int> {
 
 @Composable
 internal fun NonogramGame(difficulty: String, accent: Color) {
-    val size = when (difficulty) { "Çok Kolay" -> 5; "Kolay" -> 5; "Normal" -> 7; "Zor" -> 9; else -> 9 }
+    val size = when (difficulty) { "Çok Kolay" -> 5; "Kolay" -> 7; "Normal" -> 9; "Zor" -> 11; else -> 13 }
     val solution = remember(size) {
         List(size) { r -> List(size) { c ->
             val x = c - size / 2
@@ -114,9 +116,10 @@ private fun createMaze(size: Int): MazeData {
 @Composable
 internal fun MazeGame(difficulty: String, accent: Color) {
     val size = when (difficulty) { "Çok Kolay" -> 5; "Kolay" -> 7; "Normal" -> 9; "Zor" -> 11; else -> 13 }
-    val maze = remember(size, difficulty) { createMaze(size) }
-    var current by remember(size, difficulty) { mutableIntStateOf(0) }
-    val visited = remember(size, difficulty) { mutableStateListOf<Int>().apply { add(0) } }
+    var mazeSeed by remember(size, difficulty) { mutableIntStateOf(0) }
+    val maze = remember(size, difficulty, mazeSeed) { createMaze(size) }
+    var current by remember(size, difficulty, mazeSeed) { mutableIntStateOf(0) }
+    val visited = remember(size, difficulty, mazeSeed) { mutableStateListOf<Int>().apply { add(0) } }
     val goal = size * size - 1
     Text("Labirent • Çıkışı bul", style = MaterialTheme.typography.titleMedium)
     Text("Sadece açık bağlantılardan ilerleyebilirsin. Başlangıç sol üst, çıkış sağ alt.", fontSize = 11.sp,
@@ -127,9 +130,19 @@ internal fun MazeGame(difficulty: String, accent: Color) {
             for (c in 0 until size) {
                 val i = r * size + c
                 val reachable = i == current || i in maze.passages[current]
+                val openUp = r > 0 && (i - size) in maze.passages[i]
+                val openDown = r < size - 1 && (i + size) in maze.passages[i]
+                val openLeft = c > 0 && (i - 1) in maze.passages[i]
+                val openRight = c < size - 1 && (i + 1) in maze.passages[i]
                 Box(Modifier.weight(1f).fillMaxHeight().padding(.5.dp)
                     .background(when { i == current -> accent; i == goal -> Color(0xFF3B9B72); i in visited -> accent.copy(alpha = .22f); else -> MaterialTheme.colorScheme.surface })
-                    .border(.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = .45f))
+                    .drawBehind {
+                        val stroke = 2.5.dp.toPx()
+                        if (!openUp) drawLine(accent, Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = stroke)
+                        if (!openDown) drawLine(accent, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = stroke)
+                        if (!openLeft) drawLine(accent, Offset(0f, 0f), Offset(0f, size.height), strokeWidth = stroke)
+                        if (!openRight) drawLine(accent, Offset(size.width, 0f), Offset(size.width, size.height), strokeWidth = stroke)
+                    }
                     .clickable(enabled = reachable && current != goal) {
                         current = i
                         if (i !in visited) visited.add(i)
@@ -145,9 +158,8 @@ internal fun MazeGame(difficulty: String, accent: Color) {
         color = if (current == goal) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = .75f))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { current = 0; visited.clear(); visited.add(0) }, modifier = Modifier.weight(1f)) { Text("Başa dön") }
-        Button(onClick = { current = 0; visited.clear(); visited.add(0) }, modifier = Modifier.weight(1f)) { Text("Yeniden başlat") }
+        Button(onClick = { mazeSeed++; current = 0 }, modifier = Modifier.weight(1f)) { Text("Yeni labirent") }
     }
-    TextButton(onClick = { current = 0; visited.clear(); visited.add(0) }) { Text("Konumu sıfırla") }
 }
 
 @Composable
