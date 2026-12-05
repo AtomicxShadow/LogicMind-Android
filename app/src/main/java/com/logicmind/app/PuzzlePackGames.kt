@@ -387,3 +387,217 @@ internal fun SokobanGame(difficulty: String, accent: Color) {
     if (won) Text("Mükemmel! Tüm kutular hedefte.", color = accent, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
     TextButton(onClick = { player = 5 * size + 3; boxes.clear(); boxes.addAll(initialBoxes); moves = 0 }) { Text("Yeniden başlat") }
 }
+
+
+private data class LoopPuzzle(val size: Int, val clues: List<Int>)
+
+private fun makeLoopPuzzle(size: Int): LoopPuzzle {
+    val clues = List(size * size) { index ->
+        val row = index / size
+        val col = index % size
+        when {
+            (row == 0 || row == size - 1) && (col == 0 || col == size - 1) -> 2
+            row == 0 || row == size - 1 || col == 0 || col == size - 1 -> 1
+            else -> 0
+        }
+    }
+    return LoopPuzzle(size, clues)
+}
+
+@Composable
+internal fun SlitherlinkGame(difficulty: String, accent: Color) {
+    val n = when (difficulty) { "Çok Kolay" -> 4; "Kolay" -> 4; "Normal" -> 5; "Zor" -> 6; else -> 6 }
+    val puzzle = remember(n) { makeLoopPuzzle(n) }
+    val horizontal = remember(n) { mutableStateListOf<Boolean>().apply { repeat((n + 1) * n) { add(false) } } }
+    val vertical = remember(n) { mutableStateListOf<Boolean>().apply { repeat(n * (n + 1)) { add(false) } } }
+    var checked by remember(n) { mutableStateOf(false) }
+    fun edgeCount(): Int = horizontal.count { it } + vertical.count { it }
+    fun isSolved(): Boolean {
+        for (r in 0 until n) for (c in 0 until n) {
+            val count = (if (horizontal[r * n + c]) 1 else 0) +
+                (if (horizontal[(r + 1) * n + c]) 1 else 0) +
+                (if (vertical[r * (n + 1) + c]) 1 else 0) +
+                (if (vertical[r * (n + 1) + c + 1]) 1 else 0)
+            if (count != puzzle.clues[r * n + c]) return false
+        }
+        val degree = IntArray((n + 1) * (n + 1))
+        val adjacency = Array((n + 1) * (n + 1)) { mutableListOf<Int>() }
+        for (r in 0..n) for (c in 0 until n) {
+            if (horizontal[r * n + c]) {
+                val a = r * (n + 1) + c
+                val b = a + 1
+                degree[a]++; degree[b]++
+                adjacency[a].add(b); adjacency[b].add(a)
+            }
+        }
+        for (r in 0 until n) for (c in 0..n) {
+            if (vertical[r * (n + 1) + c]) {
+                val a = r * (n + 1) + c
+                val b = a + n + 1
+                degree[a]++; degree[b]++
+                adjacency[a].add(b); adjacency[b].add(a)
+            }
+        }
+        val active = degree.indices.filter { degree[it] > 0 }
+        if (active.isEmpty() || active.any { degree[it] != 2 }) return false
+        val seen = mutableSetOf<Int>()
+        val queue = ArrayDeque<Int>()
+        queue.add(active.first())
+        while (queue.isNotEmpty()) {
+            val v = queue.removeFirst()
+            if (seen.add(v)) adjacency[v].forEach { if (it !in seen) queue.add(it) }
+        }
+        return seen.size == active.size
+    }
+    Text("Slitherlink • Tek bir döngü çiz", style = MaterialTheme.typography.titleMedium)
+    Text("Her hücredeki sayı, çevresindeki çizgilerin kaç tanesinin kullanılacağını söyler. Tüm çizgiler tek kapalı döngü oluşturmalı.",
+        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+    Text("Seçili çizgi: ${edgeCount()} • Tahtayı tamamlayıp kontrol et.", color = accent, fontSize = 12.sp)
+    Spacer(Modifier.height(8.dp))
+    Column(Modifier.fillMaxWidth().aspectRatio(1f)) {
+        for (r in 0 until n) {
+            Row(Modifier.weight(1f)) {
+                for (c in 0 until n) {
+                    val top = r * n + c
+                    val bottom = (r + 1) * n + c
+                    val left = r * (n + 1) + c
+                    val right = left + 1
+                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                        Box(Modifier.fillMaxWidth().weight(.12f)
+                            .background(if (horizontal[top]) accent else MaterialTheme.colorScheme.outline.copy(alpha = .18f))
+                            .clickable { horizontal[top] = !horizontal[top]; checked = false })
+                        Box(Modifier.fillMaxWidth().weight(1f)
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .28f))
+                            .clickable { checked = false }, contentAlignment = Alignment.Center) {
+                            Text(puzzle.clues[r * n + c].toString(), fontSize = if (n > 5) 11.sp else 14.sp,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface)
+                        }
+                        Box(Modifier.fillMaxWidth().weight(.12f)
+                            .background(if (horizontal[bottom]) accent else MaterialTheme.colorScheme.outline.copy(alpha = .18f))
+                            .clickable { horizontal[bottom] = !horizontal[bottom]; checked = false })
+                    }
+                    Box(Modifier.width(7.dp).fillMaxHeight()
+                        .background(if (vertical[right]) accent else MaterialTheme.colorScheme.outline.copy(alpha = .18f))
+                        .clickable { vertical[right] = !vertical[right]; checked = false })
+                }
+            }
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = {
+            horizontal.indices.forEach { horizontal[it] = false }
+            vertical.indices.forEach { vertical[it] = false }
+            checked = false
+        }, modifier = Modifier.weight(1f)) { Text("Temizle") }
+        Button(onClick = { checked = true }, modifier = Modifier.weight(1f)) { Text("Kontrol et") }
+    }
+    if (checked) Text(if (isSolved()) "Tebrikler! Tek ve doğru döngüyü oluşturdun." else "Henüz tamamlanmadı. Sayıları, açık uçları ve döngünün bağlantısını kontrol et.",
+        color = if (isSolved()) accent else MaterialTheme.colorScheme.error, fontSize = 12.sp)
+}
+
+private data class RushVehicle(
+    val id: Int,
+    val row: Int,
+    val col: Int,
+    val length: Int,
+    val horizontal: Boolean,
+    val color: Color
+)
+
+@Composable
+internal fun RushHourGame(difficulty: String, accent: Color) {
+    val level = when (difficulty) { "Çok Kolay" -> 0; "Kolay" -> 1; "Normal" -> 2; "Zor" -> 3; else -> 4 }
+    val initial = remember(level) {
+        buildList {
+            add(RushVehicle(0, 2, 0, 2, true, Color(0xFFE05D55)))
+            add(RushVehicle(1, 0, 2, 2, false, Color(0xFF4E91D8)))
+            if (level >= 1) add(RushVehicle(2, 0, 4, 2, true, Color(0xFF55A982)))
+            if (level >= 2) add(RushVehicle(3, 3, 0, 2, true, Color(0xFFD5A64A)))
+            if (level >= 3) add(RushVehicle(4, 4, 3, 2, false, Color(0xFF9A79C8)))
+            if (level >= 4) add(RushVehicle(5, 0, 0, 2, true, Color(0xFFB67D65)))
+        }
+    }
+    val vehicles = remember(level) { mutableStateListOf<RushVehicle>().apply { addAll(initial) } }
+    var selected by remember(level) { mutableIntStateOf(0) }
+    var moves by remember(level) { mutableIntStateOf(0) }
+    var won by remember(level) { mutableStateOf(false) }
+    fun occupied(row: Int, col: Int, except: Int): Boolean {
+        return vehicles.any { car ->
+            if (car.id == except) false
+            else (0 until car.length).any { offset ->
+                val rr = car.row + if (car.horizontal) 0 else offset
+                val cc = car.col + if (car.horizontal) offset else 0
+                rr == row && cc == col
+            }
+        }
+    }
+    fun shift(carId: Int, delta: Int) {
+        if (won) return
+        val index = vehicles.indexOfFirst { it.id == carId }
+        if (index < 0) return
+        val car = vehicles[index]
+        val nextRow = car.row + if (car.horizontal) 0 else delta
+        val nextCol = car.col + if (car.horizontal) delta else 0
+        val limit = if (car.horizontal) nextCol + car.length else nextRow + car.length
+        if (nextRow < 0 || nextCol < 0 || limit > 6) return
+        val targetRow = if (delta > 0) nextRow + if (car.horizontal) 0 else car.length - 1
+            else nextRow
+        val targetCol = if (delta > 0) nextCol + if (car.horizontal) car.length - 1 else 0
+            else nextCol
+        val newCells = (0 until car.length).map { offset ->
+            (nextRow + if (car.horizontal) 0 else offset) to
+                (nextCol + if (car.horizontal) offset else 0)
+        }
+        if (newCells.any { occupied(it.first, it.second, carId) }) return
+        vehicles[index] = car.copy(row = nextRow, col = nextCol)
+        moves++
+    }
+    val red = vehicles.first()
+    val canExit = red.row == 2 && (red.col + red.length until 6).all { !occupied(2, it, 0) }
+    Text("Rush Hour • Kırmızı aracı çıkışa ulaştır", style = MaterialTheme.typography.titleMedium)
+    Text("Bir aracı seç, sonra kendi yönünde kaydır. Kırmızı araç sağ kenardan çıkmalı.",
+        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+    Text("Seviye: ${level + 1} / 5 • Hamle: $moves", color = accent, fontSize = 12.sp)
+    Spacer(Modifier.height(8.dp))
+    Column(Modifier.fillMaxWidth().aspectRatio(1f).border(2.dp, accent, RoundedCornerShape(8.dp)).padding(3.dp)) {
+        for (r in 0..5) Row(Modifier.weight(1f)) {
+            for (c in 0..5) {
+                val car = vehicles.firstOrNull { v ->
+                    (0 until v.length).any { offset ->
+                        v.row + if (v.horizontal) 0 else offset == r &&
+                            v.col + if (v.horizontal) offset else 0 == c
+                    }
+                }
+                Box(Modifier.weight(1f).fillMaxHeight().padding(1.dp)
+                    .background(car?.color ?: MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .25f),
+                        RoundedCornerShape(5.dp))
+                    .border(if (car?.id == selected) 2.dp else .5.dp,
+                        if (car?.id == selected) Color(0xFFE3B44D) else MaterialTheme.colorScheme.outline.copy(alpha = .35f),
+                        RoundedCornerShape(5.dp))
+                    .clickable { if (car != null) selected = car.id },
+                    contentAlignment = Alignment.Center) {
+                    if (car != null && (if (car.horizontal) c == car.col else r == car.row)) {
+                        Text(if (car.id == 0) "ÇIKIŞ" else "●", color = Color.White, fontSize = 9.sp)
+                    }
+                }
+            }
+        }
+    }
+    val activeCar = vehicles.first { it.id == selected }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { shift(selected, -1) }, modifier = Modifier.weight(1f)) {
+            Text(if (activeCar.horizontal) "←" else "↑")
+        }
+        OutlinedButton(onClick = { shift(selected, 1) }, modifier = Modifier.weight(1f)) {
+            Text(if (activeCar.horizontal) "→" else "↓")
+        }
+    }
+    Button(onClick = {
+        if (canExit) won = true
+    }, enabled = canExit && !won, modifier = Modifier.fillMaxWidth()) { Text("Kırmızı aracı çıkışa sür") }
+    if (won) Text("Başardın! Kırmızı aracı çıkardın • $moves hamle", color = accent, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+    TextButton(onClick = {
+        vehicles.clear(); vehicles.addAll(initial); selected = 0; moves = 0; won = false
+    }) { Text("Bulmacayı yeniden başlat") }
+}
