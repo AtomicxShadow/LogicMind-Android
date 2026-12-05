@@ -18,6 +18,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.random.Random
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun MiniSudoku(difficulty: String, accent: Color) {
@@ -115,6 +117,8 @@ internal fun MemoryGame(difficulty: String, accent: Color) {
     val opened = remember(difficulty) { mutableStateListOf<Int>() }
     val matched = remember(difficulty) { mutableStateListOf<Int>() }
     var moves by remember(difficulty) { mutableIntStateOf(0) }
+    var locked by remember(difficulty) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     Text("Eşleşen çiftleri bul.", fontWeight = FontWeight.Bold, fontSize = 17.sp)
     Text("Bulunan: " + matched.size / 2 + " / " + pairCount + "   Hamle: " + moves, color = accent, fontSize = 13.sp)
     Spacer(Modifier.height(10.dp))
@@ -127,13 +131,20 @@ internal fun MemoryGame(difficulty: String, accent: Color) {
                     Box(Modifier.weight(1f).fillMaxHeight()
                         .background(if (visible) accent.copy(alpha = .16f) else MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
                         .border(1.dp, accent.copy(alpha = .25f), RoundedCornerShape(12.dp))
-                        .clickable {
-                            if (i !in matched && i !in opened) {
-                                if (opened.size == 2) opened.clear()
-                                opened.add(i)
-                                if (opened.size == 2) {
-                                    moves++
-                                    if (cards[opened[0]] == cards[opened[1]]) { matched.add(opened[0]); matched.add(opened[1]) }
+                        .clickable(enabled = !locked && i !in matched && i !in opened) {
+                            if (opened.size == 2) opened.clear()
+                            opened.add(i)
+                            if (opened.size == 2) {
+                                moves++
+                                if (cards[opened[0]] == cards[opened[1]]) {
+                                    matched.add(opened[0]); matched.add(opened[1])
+                                } else {
+                                    locked = true
+                                    scope.launch {
+                                        delay(750)
+                                        opened.clear()
+                                        locked = false
+                                    }
                                 }
                             }
                         }, contentAlignment = Alignment.Center) {
@@ -144,7 +155,7 @@ internal fun MemoryGame(difficulty: String, accent: Color) {
         }
     }
     if (matched.size == pairCount * 2) Text("Tebrikler! Tüm çiftleri buldun.", color = accent, fontWeight = FontWeight.Bold)
-    TextButton(onClick = { opened.clear(); matched.clear(); moves = 0 }) { Text("Yeniden başlat") }
+    TextButton(onClick = { opened.clear(); matched.clear(); moves = 0; locked = false }) { Text("Yeniden başlat") }
 }
 
 @Composable
