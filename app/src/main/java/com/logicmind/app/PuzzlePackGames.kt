@@ -140,7 +140,7 @@ internal fun MazeGame(difficulty: String, accent: Color) {
                         val stroke = 2.5.dp.toPx()
                         if (!openUp) drawLine(accent, Offset(0f, 0f), Offset(this.size.width, 0f), strokeWidth = stroke)
                         if (!openDown) drawLine(accent, Offset(0f, this.size.height), Offset(this.size.width, this.size.height), strokeWidth = stroke)
-                        if (!openLeft) drawLine(accent, Offset(0f, 0f), Offset(0f, size.height), strokeWidth = stroke)
+                        if (!openLeft) drawLine(accent, Offset(0f, 0f), Offset(0f, this.size.height), strokeWidth = stroke)
                         if (!openRight) drawLine(accent, Offset(this.size.width, 0f), Offset(this.size.width, this.size.height), strokeWidth = stroke)
                     }
                     .clickable(enabled = reachable && current != goal) {
