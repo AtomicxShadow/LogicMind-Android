@@ -496,6 +496,18 @@ private fun difficultyDescription(gameId: String, level: String): String {
             "Çok Kolay", "Kolay", "Normal" -> "7×7 • Tek kutu ve hedef"
             else -> "7×7 • İki kutuyu da hedefe taşı"
         }
+        "slitherlink" -> when (level) {
+            "Çok Kolay", "Kolay" -> "4×4 • Başlangıç döngüsü"
+            "Normal" -> "5×5 • Orta boy döngü"
+            else -> "6×6 • Geniş döngü"
+        }
+        "rush-hour" -> when (level) {
+            "Çok Kolay" -> "1 engelleyici • Temel kaydırma"
+            "Kolay" -> "2 araç • Daha fazla alan kontrolü"
+            "Normal" -> "3 araç • Hamle planlama"
+            "Zor" -> "4 araç • Sıkışık tahta"
+            else -> "5 araç • Uzman seviyesi"
+        }
         "lights" -> when (level) {
             "Çok Kolay" -> "Az başlangıç hamlesiyle oluşturulan tahta"
             "Kolay" -> "Düşük karmaşıklıkta ışık düzeni"
@@ -571,6 +583,8 @@ private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> U
                 "simon" -> SimonMemoryGame(difficulty, accent)
                 "word-search-reverse" -> WordSearchGame(difficulty, accent)
                 "sokoban" -> SokobanGame(difficulty, accent)
+                "slitherlink" -> SlitherlinkGame(difficulty, accent)
+                "rush-hour" -> RushHourGame(difficulty, accent)
                 "chess" -> ChessGame(difficulty, accent)
                 "2048" -> Game2048(difficulty, accent)
                 "tictactoe" -> TicTacToe(accent)
