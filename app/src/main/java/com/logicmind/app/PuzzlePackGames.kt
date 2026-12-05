@@ -243,3 +243,147 @@ internal fun SimonMemoryGame(difficulty: String, accent: Color) {
     Text("En az ${target} turu hatasız tamamla.", fontSize = 10.sp,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f))
 }
+
+@Composable
+internal fun WordSearchGame(difficulty: String, accent: Color) {
+    val size = when (difficulty) { "Çok Kolay" -> 6; "Kolay" -> 7; "Normal" -> 8; "Zor" -> 9; else -> 10 }
+    val words = remember(size) {
+        listOf("AKIL", "OYUN", "ZEKA", "MANTIK", "SAYI").take(when (size) { 6 -> 3; 7 -> 4; else -> 5 })
+    }
+    val grid = remember(size) {
+        val chars = Array(size) { CharArray(size) { ('A'..'Z').random() } }
+        words.forEachIndexed { index, word ->
+            if (index % 2 == 0) word.forEachIndexed { c, ch -> chars[index][c] = ch }
+            else word.forEachIndexed { r, ch -> chars[r][size - 1 - index] = ch }
+        }
+        chars.flatMap { it.toList() }
+    }
+    val paths = remember(size) {
+        words.mapIndexed { index, word ->
+            if (index % 2 == 0) word.indices.map { index * size + it }
+            else word.indices.map { it * size + size - 1 - index }
+        }
+    }
+    val selected = remember(size) { mutableStateListOf<Int>() }
+    val found = remember(size) { mutableStateListOf<Int>() }
+    val foundWords = remember(size) { mutableStateListOf<String>() }
+    val selectedText = selected.joinToString("") { grid[it].toString() }
+    Text("Kelime Avı • Gizli kelimeleri bul", style = MaterialTheme.typography.titleMedium)
+    Text("Harfleri kelimenin sırasına göre tek tek seç. Yatay ve dikey kelimeler gizli.", fontSize = 11.sp,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+    Text("Bulunan: ${foundWords.size} / ${words.size}   ${foundWords.joinToString(" • ")}", color = accent, fontSize = 12.sp)
+    Spacer(Modifier.height(8.dp))
+    Column(Modifier.fillMaxWidth().aspectRatio(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        for (r in 0 until size) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            for (c in 0 until size) {
+                val i = r * size + c
+                val isFound = i in found
+                val isSelected = i in selected
+                Box(Modifier.weight(1f).fillMaxHeight()
+                    .background(if (isFound) accent else if (isSelected) accent.copy(alpha = .35f) else MaterialTheme.colorScheme.surface,
+                        RoundedCornerShape(5.dp))
+                    .border(.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = .35f), RoundedCornerShape(5.dp))
+                    .clickable(enabled = !isFound) {
+                        if (i in selected) selected.clear()
+                        if (selected.isEmpty()) selected.add(i)
+                        else {
+                            val last = selected.last()
+                            val dr = kotlin.math.abs(i / size - last / size)
+                            val dc = kotlin.math.abs(i % size - last % size)
+                            if (dr <= 1 && dc <= 1 && (dr + dc) > 0) selected.add(i)
+                            else { selected.clear(); selected.add(i) }
+                        }
+                        val attempt = selectedText + grid[i]
+                        val matchIndex = words.indexOfFirst { it == attempt || it.reversed() == attempt }
+                        if (matchIndex >= 0) {
+                            foundWords.add(words[matchIndex])
+                            found.addAll(paths[matchIndex])
+                            selected.clear()
+                        } else if (words.none { it.startsWith(attempt) || it.reversed().startsWith(attempt) }) {
+                            selected.clear()
+                            selected.add(i)
+                        }
+                    }, contentAlignment = Alignment.Center) {
+                    Text(grid[i].toString(), fontSize = if (size >= 9) 11.sp else 15.sp,
+                        color = if (isFound) Color.White else MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
+    }
+    Text("Seçim: ${selected.joinToString("") { grid[it].toString() }}", color = accent, fontSize = 12.sp)
+    if (foundWords.size == words.size) Text("Harika! Tüm kelimeleri buldun.", color = accent, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+    TextButton(onClick = { selected.clear(); found.clear(); foundWords.clear() }) { Text("Yeniden başlat") }
+}
+
+@Composable
+internal fun SokobanGame(difficulty: String, accent: Color) {
+    val size = 7
+    val twoBoxes = difficulty == "Zor" || difficulty == "Çok Zor"
+    val goals = remember(twoBoxes) { if (twoBoxes) setOf(1 * size + 2, 1 * size + 4) else setOf(1 * size + 3) }
+    val initialBoxes = remember(twoBoxes) { if (twoBoxes) listOf(3 * size + 2, 3 * size + 4) else listOf(3 * size + 3) }
+    val walls = remember {
+        buildSet {
+            for (i in 0 until size) {
+                add(i); add((size - 1) * size + i); add(i * size); add(i * size + size - 1)
+            }
+        }
+    }
+    var player by remember(twoBoxes) { mutableIntStateOf(5 * size + 3) }
+    val boxes = remember(twoBoxes) { mutableStateListOf<Int>().apply { addAll(initialBoxes) } }
+    var moves by remember(twoBoxes) { mutableIntStateOf(0) }
+    val won = boxes.all { it in goals }
+    fun move(dr: Int, dc: Int) {
+        if (won) return
+        val row = player / size + dr
+        val col = player % size + dc
+        if (row !in 0 until size || col !in 0 until size) return
+        val next = row * size + col
+        if (next in walls) return
+        if (next in boxes) {
+            val br = row + dr
+            val bc = col + dc
+            if (br !in 0 until size || bc !in 0 until size) return
+            val beyond = br * size + bc
+            if (beyond in walls || beyond in boxes) return
+            val boxIndex = boxes.indexOf(next)
+            boxes[boxIndex] = beyond
+        }
+        player = next
+        moves++
+    }
+    Text("Sokoban • Kutuları hedeflere it", style = MaterialTheme.typography.titleMedium)
+    Text(if (twoBoxes) "İki kutuyu da hedeflere ulaştır." else "Kutuyu hedef kareye ulaştır. Kutuları geri çekemezsin.",
+        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+    Text("Hamle: $moves • Hedef: ${boxes.count { it in goals }} / ${goals.size}", color = accent)
+    Spacer(Modifier.height(8.dp))
+    Column(Modifier.fillMaxWidth().aspectRatio(1f).border(1.dp, accent, RoundedCornerShape(6.dp))) {
+        for (r in 0 until size) Row(Modifier.weight(1f)) {
+            for (c in 0 until size) {
+                val i = r * size + c
+                Box(Modifier.weight(1f).fillMaxHeight().padding(1.dp)
+                    .background(when {
+                        i in walls -> MaterialTheme.colorScheme.onSurface.copy(alpha = .75f)
+                        i == player -> accent
+                        i in boxes -> Color(0xFFB9874B)
+                        i in goals -> Color(0xFF3B9B72).copy(alpha = .55f)
+                        else -> MaterialTheme.colorScheme.surface
+                    }, RoundedCornerShape(4.dp))
+                    .border(.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = .35f), RoundedCornerShape(4.dp)),
+                    contentAlignment = Alignment.Center) {
+                    Text(when { i == player -> "●"; i in boxes -> "■"; i in goals -> "◎"; else -> "" },
+                        color = Color.White, fontSize = 17.sp)
+                }
+            }
+        }
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        FilledTonalButton(onClick = { move(-1, 0) }) { Text("↑") }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            FilledTonalButton(onClick = { move(0, -1) }) { Text("←") }
+            FilledTonalButton(onClick = { move(1, 0) }) { Text("↓") }
+            FilledTonalButton(onClick = { move(0, 1) }) { Text("→") }
+        }
+    }
+    if (won) Text("Mükemmel! Tüm kutular hedefte.", color = accent, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+    TextButton(onClick = { player = 5 * size + 3; boxes.clear(); boxes.addAll(initialBoxes); moves = 0 }) { Text("Yeniden başlat") }
+}
