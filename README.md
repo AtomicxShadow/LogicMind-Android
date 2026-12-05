@@ -1,7 +1,5 @@
 # LogicMind
 
-## Version 0.6.0
-
 ![LogicMind uygulama kapağı](docs/branding/logicmind-cover.svg)
 
 
