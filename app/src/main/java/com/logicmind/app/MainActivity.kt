@@ -537,6 +537,8 @@ private fun GamePlayScreen(game: PuzzleGame, difficulty: String, onBack: () -> U
                 "nonogram", "color-nonogram" -> NonogramGame(difficulty, accent)
                 "maze" -> MazeGame(difficulty, accent)
                 "simon" -> SimonMemoryGame(difficulty, accent)
+                "word-search-reverse" -> WordSearchGame(difficulty, accent)
+                "sokoban" -> SokobanGame(difficulty, accent)
                 "chess" -> ChessGame(difficulty, accent)
                 "2048" -> Game2048(difficulty, accent)
                 "tictactoe" -> TicTacToe(accent)
