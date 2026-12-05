@@ -464,6 +464,38 @@ private fun difficultyDescription(gameId: String, level: String): String {
             "Zor" -> "10 çift • 20 kart"
             else -> "12 çift • 24 kart"
         }
+        "nonogram", "color-nonogram" -> when (level) {
+            "Çok Kolay" -> "5×5 • Kısa ipuçları"
+            "Kolay" -> "7×7 • Daha fazla satır ve sütun"
+            "Normal" -> "9×9 • Orta boy resim"
+            "Zor" -> "11×11 • Daha yoğun desen"
+            else -> "13×13 • En büyük desen"
+        }
+        "maze" -> when (level) {
+            "Çok Kolay" -> "5×5 • Kısa labirent"
+            "Kolay" -> "7×7 • Küçük labirent"
+            "Normal" -> "9×9 • Orta labirent"
+            "Zor" -> "11×11 • Geniş labirent"
+            else -> "13×13 • En geniş labirent"
+        }
+        "simon" -> when (level) {
+            "Çok Kolay" -> "6 tur • Yavaş dizi"
+            "Kolay" -> "8 tur • Rahat tempo"
+            "Normal" -> "10 tur • Orta tempo"
+            "Zor" -> "12 tur • Hızlı dizi"
+            else -> "15 tur • Çok hızlı dizi"
+        }
+        "word-search-reverse" -> when (level) {
+            "Çok Kolay" -> "6×6 • 3 kelime"
+            "Kolay" -> "7×7 • 4 kelime"
+            "Normal" -> "8×8 • 5 kelime"
+            "Zor" -> "9×9 • 5 kelime"
+            else -> "10×10 • 5 kelime"
+        }
+        "sokoban" -> when (level) {
+            "Çok Kolay", "Kolay", "Normal" -> "7×7 • Tek kutu ve hedef"
+            else -> "7×7 • İki kutuyu da hedefe taşı"
+        }
         "lights" -> when (level) {
             "Çok Kolay" -> "Az başlangıç hamlesiyle oluşturulan tahta"
             "Kolay" -> "Düşük karmaşıklıkta ışık düzeni"
