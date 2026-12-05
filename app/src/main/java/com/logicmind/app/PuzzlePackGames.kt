@@ -138,10 +138,10 @@ internal fun MazeGame(difficulty: String, accent: Color) {
                     .background(when { i == current -> accent; i == goal -> Color(0xFF3B9B72); i in visited -> accent.copy(alpha = .22f); else -> MaterialTheme.colorScheme.surface })
                     .drawBehind {
                         val stroke = 2.5.dp.toPx()
-                        if (!openUp) drawLine(accent, Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = stroke)
-                        if (!openDown) drawLine(accent, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = stroke)
+                        if (!openUp) drawLine(accent, Offset(0f, 0f), Offset(this.size.width, 0f), strokeWidth = stroke)
+                        if (!openDown) drawLine(accent, Offset(0f, this.size.height), Offset(this.size.width, this.size.height), strokeWidth = stroke)
                         if (!openLeft) drawLine(accent, Offset(0f, 0f), Offset(0f, size.height), strokeWidth = stroke)
-                        if (!openRight) drawLine(accent, Offset(size.width, 0f), Offset(size.width, size.height), strokeWidth = stroke)
+                        if (!openRight) drawLine(accent, Offset(this.size.width, 0f), Offset(this.size.width, this.size.height), strokeWidth = stroke)
                     }
                     .clickable(enabled = reachable && current != goal) {
                         current = i
